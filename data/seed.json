@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "users": [
+    {
+      "id": "user-ana",
+      "name": "Ana Torres",
+      "headline": "Desarrolladora Frontend Senior · TypeScript & Astro",
+      "photoUrl": null,
+      "about": "Desarrolladora frontend enfocada en arquitectura SSR, rendimiento web y accesibilidad digital para equipos de producto.",
+      "location": "Buenos Aires, Argentina",
+      "experience": [
+        {
+          "id": "exp-ana-1",
+          "role": "Senior Frontend Engineer",
+          "company": "Nube Sur",
+          "startDate": "2023-03",
+          "endDate": null,
+          "description": "Diseño e implementación de interfaces accesibles con Astro, Preact y Tailwind CSS."
+        },
+        {
+          "id": "exp-ana-2",
+          "role": "Frontend Developer",
+          "company": "Estudio Delta",
+          "startDate": "2020-06",
+          "endDate": "2023-02",
+          "description": "Desarrollo de aplicaciones web responsivas y librerías de componentes reutilizables."
+        }
+      ],
+      "education": [
+        {
+          "id": "edu-ana-1",
+          "degree": "Licenciatura en Sistemas",
+          "institution": "Universidad de Buenos Aires",
+          "startYear": 2016,
+          "endYear": 2021
+        }
+      ],
+      "skills": [
+        "TypeScript",
+        "Astro",
+        "Preact",
+        "Tailwind CSS",
+        "Accesibilidad"
+      ],
+      "createdAt": "2026-01-10T12:00:00.000Z",
+      "updatedAt": "2026-01-10T12:00:00.000Z"
+    },
+    {
+      "id": "user-luis",
+      "name": "Luis Mendoza",
+      "headline": "Ingeniero Fullstack · Node.js, SQL y UI",
+      "photoUrl": null,
+      "about": "Ingeniero de software con experiencia en aplicaciones web orientadas a datos, APIs REST y pruebas automatizadas.",
+      "location": "Madrid, España",
+      "experience": [
+        {
+          "id": "exp-luis-1",
+          "role": "Fullstack Developer",
+          "company": "Vértice Digital",
+          "startDate": "2022-09",
+          "endDate": null,
+          "description": "Mantenimiento de servicios web en Node.js y migración de portales a renderizado en servidor."
+        }
+      ],
+      "education": [
+        {
+          "id": "edu-luis-1",
+          "degree": "Grado en Ingeniería Informática",
+          "institution": "Universidad Politécnica de Madrid",
+          "startYear": 2017,
+          "endYear": 2022
+        }
+      ],
+      "skills": ["TypeScript", "Node.js", "SQLite", "Vitest", "CSS"],
+      "createdAt": "2026-01-11T10:30:00.000Z",
+      "updatedAt": "2026-01-11T10:30:00.000Z"
+    },
+    {
+      "id": "user-maria",
+      "name": "María Fernández",
+      "headline": "Tech Lead & Hiring Manager en Solaris Tech",
+      "photoUrl": null,
+      "about": "Lidero equipos de ingeniería frontend y acompaño procesos de selección técnica transparentes en Latinoamérica y Europa.",
+      "location": "Montevideo, Uruguay",
+      "experience": [
+        {
+          "id": "exp-maria-1",
+          "role": "Engineering Manager",
+          "company": "Solaris Tech",
+          "startDate": "2021-04",
+          "endDate": null,
+          "description": "Coordinación de tres squads de producto y definición de estándares de calidad web."
+        }
+      ],
+      "education": [
+        {
+          "id": "edu-maria-1",
+          "degree": "Ingeniería en Computación",
+          "institution": "Universidad de la República",
+          "startYear": 2013,
+          "endYear": 2019
+        }
+      ],
+      "skills": [
+        "Liderazgo Técnico",
+        "Arquitectura Web",
+        "Product Discovery",
+        "Mentoría"
+      ],
+      "createdAt": "2026-01-12T09:15:00.000Z",
+      "updatedAt": "2026-01-12T09:15:00.000Z"
+    },
+    {
+      "id": "user-carlos",
+      "name": "Carlos Paredes",
+      "headline": "People Partner & Talent Acquisition en Horizonte Labs",
+      "photoUrl": null,
+      "about": "Especialista en reclutamiento IT enfocado en perfiles de diseño, producto e ingeniería web.",
+      "location": "Bogotá, Colombia",
+      "experience": [
+        {
+          "id": "exp-carlos-1",
+          "role": "Senior Tech Recruiter",
+          "company": "Horizonte Labs",
+          "startDate": "2022-01",
+          "endDate": null,
+          "description": "Gestión integral de vacantes de tecnología para modalidades remota e híbrida."
+        }
+      ],
+      "education": [
+        {
+          "id": "edu-carlos-1",
+          "degree": "Psicología Organizacional",
+          "institution": "Universidad Nacional de Colombia",
+          "startYear": 2015,
+          "endYear": 2020
+        }
+      ],
+      "skills": [
+        "Talent Acquisition",
+        "Evaluación Técnica",
+        "Employer Branding",
+        "Onboarding"
+      ],
+      "createdAt": "2026-01-13T14:00:00.000Z",
+      "updatedAt": "2026-01-13T14:00:00.000Z"
+    }
+  ],
+  "offers": [
+    {
+      "id": "offer-001",
+      "ownerId": "user-maria",
+      "title": "Frontend Developer (Astro & TypeScript)",
+      "company": "Solaris Tech",
+      "location": "Buenos Aires, Argentina",
+      "modality": "hybrid",
+      "description": "Buscamos una persona para sumarse al equipo de plataforma web, construir páginas renderizadas en servidor y cuidar la accesibilidad en cada entrega.",
+      "requirements": [
+        "Experiencia comprobable con TypeScript y HTML semántico",
+        "Conocimiento de SSR con Astro o frameworks similares",
+        "Pruebas unitarias con Vitest"
+      ],
+      "status": "active",
+      "createdAt": "2026-02-01T10:00:00.000Z",
+      "updatedAt": "2026-02-01T10:00:00.000Z"
+    },
+    {
+      "id": "offer-002",
+      "ownerId": "user-maria",
+      "title": "UI Engineer · Sistemas de Diseño",
+      "company": "Solaris Tech",
+      "location": "Montevideo, Uruguay",
+      "modality": "remote",
+      "description": "Evolucionarás nuestra librería de componentes accesibles con Tailwind CSS y documentarás patrones de interacción para todos los squads de producto.",
+      "requirements": [
+        "Dominio de CSS moderno y Tailwind CSS",
+        "Criterio sólido en WCAG y navegación por teclado",
+        "Experiencia colaborando con equipos de diseño"
+      ],
+      "status": "active",
+      "createdAt": "2026-02-03T11:30:00.000Z",
+      "updatedAt": "2026-02-03T11:30:00.000Z"
+    },
+    {
+      "id": "offer-003",
+      "ownerId": "user-carlos",
+      "title": "Ingeniero Fullstack Node.js & Frontend",
+      "company": "Horizonte Labs",
+      "location": "Bogotá, Colombia",
+      "modality": "remote",
+      "description": "Participarás en el desarrollo de funcionalidades de extremo a extremo, desde endpoints BFF en Node.js hasta interfaces rápidas y mantenibles.",
+      "requirements": [
+        "Experiencia con Node.js y TypeScript",
+        "Manejo de bases de datos relacionales (SQLite o PostgreSQL)",
+        "Buenas prácticas de Git y revisión de código"
+      ],
+      "status": "active",
+      "createdAt": "2026-02-05T15:00:00.000Z",
+      "updatedAt": "2026-02-05T15:00:00.000Z"
+    },
+    {
+      "id": "offer-004",
+      "ownerId": "user-carlos",
+      "title": "QA Automation Engineer",
+      "company": "Horizonte Labs",
+      "location": "Madrid, España",
+      "modality": "onsite",
+      "description": "Diseñarás estrategias de pruebas automatizadas para flujos críticos de búsqueda, formularios y renderizado en servidor junto al equipo de ingeniería.",
+      "requirements": [
+        "Experiencia escribiendo pruebas con Vitest o Playwright",
+        "Comprensión de flujos HTTP y cookies de sesión",
+        "Comunicación clara para reportar hallazgos"
+      ],
+      "status": "active",
+      "createdAt": "2026-02-07T09:45:00.000Z",
+      "updatedAt": "2026-02-07T09:45:00.000Z"
+    },
+    {
+      "id": "offer-005",
+      "ownerId": "user-maria",
+      "title": "Desarrollador Web Junior · Producto",
+      "company": "Solaris Tech",
+      "location": "Córdoba, Argentina",
+      "modality": "hybrid",
+      "description": "Oportunidad ideal para crecer en un equipo con mentoría continua, trabajando sobre vistas SSR, formularios validados y pruebas unitarias.",
+      "requirements": [
+        "Base sólida en JavaScript, HTML y CSS",
+        "Ganas de aprender TypeScript y Astro",
+        "Capacidad para trabajar en equipo mediante Pull Requests"
+      ],
+      "status": "active",
+      "createdAt": "2026-02-10T16:20:00.000Z",
+      "updatedAt": "2026-02-10T16:20:00.000Z"
+    },
+    {
+      "id": "offer-006",
+      "ownerId": "user-carlos",
+      "title": "Frontend Performance Specialist",
+      "company": "Horizonte Labs",
+      "location": "Ciudad de México, México",
+      "modality": "remote",
+      "description": "Optimizarás tiempos de carga inicial, hidratación selectiva con islas Preact y métricas de experiencia en dispositivos móviles.",
+      "requirements": [
+        "Experiencia midiendo Core Web Vitals",
+        "Conocimiento de arquitectura de islas o SSR",
+        "Perfil analítico orientado a métricas"
+      ],
+      "status": "active",
+      "createdAt": "2026-02-12T13:10:00.000Z",
+      "updatedAt": "2026-02-12T13:10:00.000Z"
+    },
+    {
+      "id": "offer-007",
+      "ownerId": "user-ana",
+      "title": "Colaborador Frontend · Proyecto Open Source",
+      "company": "Comunidad Web Latam",
+      "location": "Buenos Aires, Argentina",
+      "modality": "onsite",
+      "description": "Buscamos perfiles apasionados por la accesibilidad web para construir documentación interactiva y plantillas abiertas con Astro y Tailwind.",
+      "requirements": [
+        "Conocimiento práctico de HTML semántico y ARIA",
+        "Experiencia básica con Git y Conventional Commits",
+        "Interés en compartir conocimiento técnico"
+      ],
+      "status": "active",
+      "createdAt": "2026-02-14T18:00:00.000Z",
+      "updatedAt": "2026-02-14T18:00:00.000Z"
+    }
+  ],
+  "applications": [
+    {
+      "id": "app-001",
+      "offerId": "offer-001",
+      "userId": "user-ana",
+      "message": "Hola María, tengo experiencia construyendo portales SSR con Astro y cuidando accesibilidad. Adjunto mi CV de prueba.",
+      "attachment": {
+        "id": "att-demo-001",
+        "name": "cv-ana-torres-demo.pdf",
+        "size": 148200,
+        "type": "application/pdf"
+      },
+      "status": "confirmed",
+      "createdAt": "2026-02-15T10:00:00.000Z"
+    },
+    {
+      "id": "app-002",
+      "offerId": "offer-003",
+      "userId": "user-luis",
+      "message": "Me interesa mucho la vacante fullstack en Horizonte Labs. Trabajo a diario con Node.js, TypeScript y bases SQL.",
+      "attachment": {
+        "id": "att-demo-002",
+        "name": "cv-luis-mendoza-demo.pdf",
+        "size": 192450,
+        "type": "application/pdf"
+      },
+      "status": "confirmed",
+      "createdAt": "2026-02-16T14:30:00.000Z"
+    }
+  ]
+}
