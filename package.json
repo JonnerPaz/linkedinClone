@@ -18,7 +18,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:reset": "tsx scripts/db-reset.ts",
+    "db:reset:json": "tsx scripts/db-reset.ts --store json"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,astro,css,json,md,yml,yaml}": [
@@ -26,13 +28,19 @@
     ]
   },
   "dependencies": {
-    "astro": "^7.4.13"
+    "@astrojs/node": "^11.1.14",
+    "@astrojs/preact": "^6.1.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "preact": "^11.2.0",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/git": "^11.0.1",
+    "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.1.1",
     "czg": "^1.14.0",
     "husky": "^9.1.7",
@@ -41,6 +49,7 @@
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-tailwindcss": "^0.6.11",
     "semantic-release": "^26.0.1",
+    "tsx": "^4.23.15",
     "vitest": "^5.1.1"
   }
 }
