@@ -42,7 +42,7 @@ con renderizado real en servidor.
 - **Estilos**: Tailwind CSS.
 - **Calidad y equipo**: Prettier (con plugins para Astro y Tailwind),
   EditorConfig, Husky, `lint-staged`, Commitlint, `czg`, GitHub Actions y
-  `release-please`.
+  `semantic-release`.
 
 ## Arquitectura conceptual (SSR y Persistencia)
 
@@ -73,7 +73,7 @@ externo separado, el flujo funciona en tres capas:
 
 ```text
 .
-├── .github/workflows/        # CI (formato, tests, commitlint) y release-please
+├── .github/workflows/        # CI (formato, tests, commitlint) y release
 ├── .husky/                   # Hooks de Git (pre-commit y commit-msg)
 ├── .vscode/                  # Ajustes y extensiones recomendadas de VS Code
 ├── public/                   # Recursos estáticos y archivos de demo
@@ -102,11 +102,10 @@ externo separado, el flujo funciona en tres capas:
 ├── .gitignore                # Archivos ignorados por Git
 ├── .prettierignore           # Exclusiones de formateo
 ├── .prettierrc               # Reglas de formato (80 cols, Astro, Tailwind)
-├── .release-please-manifest.json
+├── .releaserc.json           # Configuración automática de semantic-release
 ├── astro.config.mjs          # SSR (`output: 'server'`), Node y Preact
 ├── commitlint.config.mjs     # Validación de Conventional Commits
 ├── package.json              # Scripts y dependencias gestionadas con pnpm
-├── release-please-config.json
 └── tsconfig.json             # Configuración estricta de TypeScript
 ```
 
@@ -125,23 +124,23 @@ externo separado, el flujo funciona en tres capas:
 - **Hook `commit-msg` (Husky)**: Ejecuta `commitlint` para rechazar mensajes que
   no sigan Conventional Commits.
 
-### Versionado semántico (SemVer) y `release-please`
+### Versionado semántico (SemVer) y `semantic-release`
 
-El proyecto inicia en la versión `0.1.0` siguiendo **SemVer**
-(`MAJOR.MINOR.PATCH`) y automatiza las versiones con **release-please**:
+El proyecto sigue **SemVer** (`MAJOR.MINOR.PATCH`) y automatiza por completo las
+versiones con **`semantic-release`** sin necesidad de aprobar Release PRs:
 
-- **`PATCH` (`0.1.x`)**: Correcciones de errores (`fix:`) que no rompen
+- **`PATCH` (`X.Y.Z+1`)**: Correcciones de errores (`fix:`) que no rompen
   funcionalidad.
-- **`MINOR` (`0.x.0`)**: Nuevas características (`feat:`) compatibles hacia
+- **`MINOR` (`X.Y+1.0`)**: Nuevas características (`feat:`) compatibles hacia
   atrás.
-- **`MAJOR` (`x.0.0`)**: Cambios incompatibles (`feat!:` o `BREAKING CHANGE:` en
-  el cuerpo del commit).
+- **`MAJOR` (`X+1.0.0`)**: Cambios incompatibles (`feat!:` o `BREAKING CHANGE:`
+  en el cuerpo del commit).
 
-Cada `push` a `main` ejecuta `.github/workflows/release-please.yml`, que lee el
-historial de commits y mantiene actualizado un **Release PR** con el incremento
-de versión en `package.json`, `.release-please-manifest.json` y `CHANGELOG.md`.
-Al aprobar y hacer merge de ese PR, se publica automáticamente el release y el
-tag correspondiente.
+Cada `push` o merge a `main` ejecuta `.github/workflows/release.yml`: verifica
+formato y pruebas, analiza los commits nuevos desde el último tag y, si aplica,
+actualiza `package.json`, genera/actualiza `CHANGELOG.md`, crea el tag `vX.Y.Z`
+y publica el Release en GitHub de forma automática. (Nota: si no existe un tag
+previo `v0.1.0`, la primera release automática inicia en `1.0.0`).
 
 ### Conventional Commits
 
