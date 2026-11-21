@@ -1,0 +1,29 @@
+# Dependencias y build
+node_modules/
+dist/
+.astro/
+coverage/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Logs y caches
+*.log
+pnpm-debug.log*
+.cache/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Datos locales de demostración en tiempo de ejecución
+*.sqlite
+*.db
+data/*.local.json
+
+# VS Code (mantener configuración compartida del equipo)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
