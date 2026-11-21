@@ -1,11 +1,77 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import '../styles/global.css';
+import { getRepository } from '../lib/server';
+import { MODALITY_LABELS } from '../lib/types';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const repository = getRepository();
+const [users, offers] = await Promise.all([
+  repository.listUsers(),
+  repository.listOffers(),
+]);
 ---
 
-<Layout>
-  <Welcome />
-</Layout>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Plataforma Profesional · Base SSR</title>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <main class="mx-auto max-w-4xl px-4 py-10">
+      <header class="mb-8 border-b border-slate-200 pb-6">
+        <p class="text-sm font-medium text-sky-700">
+          Fase 0 · Base SSR verificada
+        </p>
+        <h1 class="mt-1 text-3xl font-bold tracking-tight">
+          Plataforma Profesional y de Empleo
+        </h1>
+        <p class="mt-2 text-slate-600">
+          Renderizado en servidor con Astro, Preact, Tailwind CSS y
+          JsonRepository.
+        </p>
+      </header>
+
+      <section aria-labelledby="users-heading" class="mb-8">
+        <h2 id="users-heading" class="text-xl font-semibold">
+          Perfiles demo ({users.length})
+        </h2>
+        <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+          {
+            users.map((user) => (
+              <li class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
+                <p class="font-semibold text-slate-900">{user.name}</p>
+                <p class="text-sm text-slate-600">{user.headline}</p>
+                <p class="mt-1 text-xs text-slate-500">{user.location}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="offers-heading">
+        <h2 id="offers-heading" class="text-xl font-semibold">
+          Ofertas activas ({offers.length})
+        </h2>
+        <ul class="mt-3 space-y-3">
+          {
+            offers.map((offer) => (
+              <li class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 class="font-semibold text-slate-900">{offer.title}</h3>
+                  <span class="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-800">
+                    {MODALITY_LABELS[offer.modality]}
+                  </span>
+                </div>
+                <p class="mt-1 text-sm text-slate-600">
+                  {offer.company} · {offer.location}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
