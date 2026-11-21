@@ -33,6 +33,9 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+      - name: Build project
+        run: pnpm build
+
       - name: Validate commits (PR)
         if: github.event_name == 'pull_request'
         run: >-

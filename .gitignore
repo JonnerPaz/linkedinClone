@@ -23,7 +23,9 @@ Thumbs.db
 *.db
 data/*.local.json
 
-# VS Code (mantener configuración compartida del equipo)
+# Editores (mantener configuración compartida del equipo)
+.idea/
 .vscode/*
 !.vscode/extensions.json
+!.vscode/launch.json
 !.vscode/settings.json
