@@ -6,6 +6,15 @@ servirá como plataforma de aprendizaje para comprender cómo funcionan las
 aplicaciones web modernas y cómo implementar flujos profesionales y de empleo
 con renderizado real en servidor.
 
+## Documentación
+
+- [`docs/TODO.md`](./docs/TODO.md): reparto de tareas, ruta crítica y Definition
+  of Done.
+- [`docs/DATA_CONTRACT.md`](./docs/DATA_CONTRACT.md): tipos, APIs, repositorio,
+  errores y validación.
+- [`docs/PLAN_SQLITE.md`](./docs/PLAN_SQLITE.md): implementación real de SQLite,
+  esquema, migraciones y paridad con JSON.
+
 ## Características principales
 
 - **Inicio y cierre de sesión simulados**: Selector de usuario activo (sin
@@ -52,10 +61,11 @@ externo separado, el flujo funciona en tres capas:
 
 1. **Astro BFF (`src/pages/api/*`) y almacenamiento ligero en servidor**: El
    servidor de Astro expone endpoints internos que leen y actualizan un store
-   ligero en servidor (JSON o SQLite, por definir) para perfiles, ofertas y
-   metadatos de postulaciones. Así, al recargar o abrir directamente
-   `/perfiles/[id]` o `/ofertas/[id]`, el servidor ya conoce los cambios y
-   entrega el HTML actualizado desde la primera respuesta.
+   ligero en servidor (JSON por defecto o SQLite, intercambiables con
+   `DATA_STORE`) para perfiles, ofertas y metadatos de postulaciones. Así, al
+   recargar o abrir directamente `/perfiles/[id]` o `/ofertas/[id]`, el servidor
+   ya conoce los cambios y entrega el HTML actualizado desde la primera
+   respuesta.
 2. **Sesión simulada mediante cookies (`Astro.cookies`)**: El identificador del
    usuario activo se guarda en una cookie HTTP. De esta forma, el servidor sabe
    quién está conectado antes de renderizar la página y muestra directamente las
@@ -76,7 +86,10 @@ externo separado, el flujo funciona en tres capas:
 ├── .github/workflows/        # CI (formato, tests, commitlint) y release
 ├── .husky/                   # Hooks de Git (pre-commit y commit-msg)
 ├── .vscode/                  # Ajustes y extensiones recomendadas de VS Code
+├── data/                     # seed.json versionado; db.json/app.db locales
+├── docs/                     # TODO, contrato de datos y plan de SQLite
 ├── public/                   # Recursos estáticos y archivos de demo
+├── scripts/                  # db-reset.ts y migrate-json-to-sqlite.ts
 ├── src/
 │   ├── components/
 │   │   ├── common/           # UI base Astro (Header, Alert, EmptyState)
@@ -87,7 +100,8 @@ externo separado, el flujo funciona en tres capas:
 │   │   └── BaseLayout.astro  # Layout base accesible y adaptable
 │   ├── lib/
 │   │   ├── client/           # Helpers de navegador (indexeddb, validadores)
-│   │   ├── server/           # Store servidor, cookies de sesión y consultas
+│   │   ├── server/           # Repositorios JSON/SQLite, sesión y seed
+│   │   ├── shared/           # Validación y búsqueda compartidas
 │   │   └── types/            # Tipos TypeScript compartidos
 │   ├── pages/
 │   │   ├── api/              # Endpoints BFF (session, profiles, offers...)
@@ -106,6 +120,7 @@ externo separado, el flujo funciona en tres capas:
 ├── astro.config.mjs          # SSR (`output: 'server'`), Node y Preact
 ├── commitlint.config.mjs     # Validación de Conventional Commits
 ├── package.json              # Scripts y dependencias gestionadas con pnpm
+├── pnpm-workspace.yaml       # Configuración de builds permitidos en pnpm
 ├── tsconfig.json             # Configuración estricta de TypeScript
 └── vitest.config.ts          # Configuración de pruebas unitarias e integración
 ```
@@ -118,6 +133,10 @@ externo separado, el flujo funciona en tres capas:
 - `pnpm format:check`: Verifica que todos los archivos cumplan el formato.
 - `pnpm test`: Ejecuta la suite de pruebas en una sola pasada (`vitest run`).
 - `pnpm test:watch`: Ejecuta Vitest en modo observador durante el desarrollo.
+- `pnpm db:reset`: Reinicia la base del driver activo (`DATA_STORE`).
+- `pnpm db:reset:json` / `pnpm db:reset:sqlite`: Reinicia el driver indicado.
+- `pnpm db:migrate:sqlite`: Migra `data/db.json` a `data/app.db` y verifica los
+  conteos.
 - `pnpm commit`: Abre el asistente interactivo de `czg` para crear commits
   válidos sin memorizar la sintaxis.
 - **Hook `pre-commit` (Husky)**: Ejecuta `lint-staged` (`prettier --check`) y
