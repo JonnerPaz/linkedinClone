@@ -106,7 +106,8 @@ externo separado, el flujo funciona en tres capas:
 ├── astro.config.mjs          # SSR (`output: 'server'`), Node y Preact
 ├── commitlint.config.mjs     # Validación de Conventional Commits
 ├── package.json              # Scripts y dependencias gestionadas con pnpm
-└── tsconfig.json             # Configuración estricta de TypeScript
+├── tsconfig.json             # Configuración estricta de TypeScript
+└── vitest.config.ts          # Configuración de pruebas unitarias e integración
 ```
 
 ## Flujo de trabajo, SemVer y CI/CD
@@ -115,8 +116,8 @@ externo separado, el flujo funciona en tres capas:
 
 - `pnpm format`: Formatea los archivos del repositorio con Prettier.
 - `pnpm format:check`: Verifica que todos los archivos cumplan el formato.
-- `pnpm test`: Ejecuta la suite de pruebas (`node --test` por defecto, listo
-  para sustituirse o ampliarse con Vitest o Playwright).
+- `pnpm test`: Ejecuta la suite de pruebas en una sola pasada (`vitest run`).
+- `pnpm test:watch`: Ejecuta Vitest en modo observador durante el desarrollo.
 - `pnpm commit`: Abre el asistente interactivo de `czg` para crear commits
   válidos sin memorizar la sintaxis.
 - **Hook `pre-commit` (Husky)**: Ejecuta `lint-staged` (`prettier --check`) y
@@ -172,6 +173,12 @@ infraestructura.
   saltarse los hooks de formato, pruebas o validación de commits. Además, el
   workflow de CI en GitHub Actions valida formato, tests y mensajes en cada Pull
   Request hacia `main`, bloqueando cualquier cambio que incumpla estas reglas.
+- Absolutamente **TODOS** los componentes deben ser accesibles y adaptables,
+  siguiendo buenas prácticas de HTML semántico, ARIA y navegación por teclado.
+- Todos los componentes deben ser **testables** y contar con pruebas unitarias
+  que cubran los flujos principales de la aplicación. Si se detecta un
+  componente sin pruebas, el Pull Request será rechazado. Para este proyecto, he
+  decidido utilizar Vitest como framework de pruebas.
 
 ### Mejoras futuras (Opcionales)
 

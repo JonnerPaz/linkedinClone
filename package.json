@@ -16,7 +16,9 @@
     "commit": "czg",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,astro,css,json,md,yml,yaml}": [
@@ -31,12 +33,14 @@
     "@commitlint/config-conventional": "^21.2.4",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/git": "^11.0.1",
+    "@vitest/coverage-v8": "^5.1.1",
     "czg": "^1.14.0",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.0",
     "prettier": "^3.5.3",
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-tailwindcss": "^0.6.11",
-    "semantic-release": "^26.0.1"
+    "semantic-release": "^26.0.1",
+    "vitest": "^5.1.1"
   }
 }
