@@ -1,3 +1,11 @@
+# [1.1.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.0.0...v1.1.0) (2026-11-21)
+
+### Features
+
+* **server:** implement repository contract, json store, and seed reset ([4c61973](https://github.com/JonnerPaz/linkedinClone/commit/4c619731ffbe9e4c92fb0f89a0ef2b11263b4166))
+* **shared:** add domain types, validation, and search helpers ([d2568a9](https://github.com/JonnerPaz/linkedinClone/commit/d2568a9ca08ef00c6f152076ef684520fbea4d77))
+* **ssr:** render seed profiles and offers directly on home page ([478e8c9](https://github.com/JonnerPaz/linkedinClone/commit/478e8c98f460ec1e7daed6373bcd368c3b915f1d))
+
 # 1.0.0 (2026-11-21)
 
 ### Features
