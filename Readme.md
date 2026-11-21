@@ -41,7 +41,8 @@ con renderizado real en servidor.
 - **Lenguaje de programación**: TypeScript.
 - **Estilos**: Tailwind CSS.
 - **Calidad y equipo**: Prettier (con plugins para Astro y Tailwind),
-  EditorConfig, Husky y `lint-staged`.
+  EditorConfig, Husky, `lint-staged`, Commitlint, `czg`, GitHub Actions y
+  `release-please`.
 
 ## Arquitectura conceptual (SSR y Persistencia)
 
@@ -72,7 +73,8 @@ externo separado, el flujo funciona en tres capas:
 
 ```text
 .
-├── .husky/                   # Hooks de Git (formato y tests)
+├── .github/workflows/        # CI (formato, tests, commitlint) y release-please
+├── .husky/                   # Hooks de Git (pre-commit y commit-msg)
 ├── .vscode/                  # Ajustes y extensiones recomendadas de VS Code
 ├── public/                   # Recursos estáticos y archivos de demo
 ├── src/
@@ -100,19 +102,62 @@ externo separado, el flujo funciona en tres capas:
 ├── .gitignore                # Archivos ignorados por Git
 ├── .prettierignore           # Exclusiones de formateo
 ├── .prettierrc               # Reglas de formato (80 cols, Astro, Tailwind)
+├── .release-please-manifest.json
 ├── astro.config.mjs          # SSR (`output: 'server'`), Node y Preact
+├── commitlint.config.mjs     # Validación de Conventional Commits
 ├── package.json              # Scripts y dependencias gestionadas con pnpm
+├── release-please-config.json
 └── tsconfig.json             # Configuración estricta de TypeScript
 ```
 
-## Flujo de trabajo y calidad
+## Flujo de trabajo, SemVer y CI/CD
+
+### Scripts y hooks locales
 
 - `pnpm format`: Formatea los archivos del repositorio con Prettier.
 - `pnpm format:check`: Verifica que todos los archivos cumplan el formato.
 - `pnpm test`: Ejecuta la suite de pruebas (`node --test` por defecto, listo
   para sustituirse o ampliarse con Vitest o Playwright).
+- `pnpm commit`: Abre el asistente interactivo de `czg` para crear commits
+  válidos sin memorizar la sintaxis.
 - **Hook `pre-commit` (Husky)**: Ejecuta `lint-staged` (`prettier --check`) y
   `pnpm test` antes de confirmar cada commit.
+- **Hook `commit-msg` (Husky)**: Ejecuta `commitlint` para rechazar mensajes que
+  no sigan Conventional Commits.
+
+### Versionado semántico (SemVer) y `release-please`
+
+El proyecto inicia en la versión `0.1.0` siguiendo **SemVer**
+(`MAJOR.MINOR.PATCH`) y automatiza las versiones con **release-please**:
+
+- **`PATCH` (`0.1.x`)**: Correcciones de errores (`fix:`) que no rompen
+  funcionalidad.
+- **`MINOR` (`0.x.0`)**: Nuevas características (`feat:`) compatibles hacia
+  atrás.
+- **`MAJOR` (`x.0.0`)**: Cambios incompatibles (`feat!:` o `BREAKING CHANGE:` en
+  el cuerpo del commit).
+
+Cada `push` a `main` ejecuta `.github/workflows/release-please.yml`, que lee el
+historial de commits y mantiene actualizado un **Release PR** con el incremento
+de versión en `package.json`, `.release-please-manifest.json` y `CHANGELOG.md`.
+Al aprobar y hacer merge de ese PR, se publica automáticamente el release y el
+tag correspondiente.
+
+### Conventional Commits
+
+Todos los commits deben seguir el formato `tipo(alcance opcional): descripción`
+en minúsculas y sin punto final. Tipos permitidos:
+
+- `feat`: Nueva funcionalidad para el usuario (ej. `feat(offers): add filters`).
+- `fix`: Corrección de un error (ej. `fix(session): clear cookie on logout`).
+- `docs`: Cambios en documentación (ej. `docs: update readme`).
+- `style`: Formato o espacios sin cambios de lógica.
+- `refactor`: Mejora interna de código sin nuevas funciones ni fixes.
+- `test`: Creación o actualización de pruebas.
+- `chore`: Tareas de mantenimiento, dependencias o configuración.
+- `ci`: Cambios en flujos de GitHub Actions o scripts de CI.
+- `build`: Cambios en el sistema de compilación o empaquetado.
+- `perf`: Mejoras de rendimiento.
 
 ## Alcance del proyecto
 
@@ -124,6 +169,10 @@ infraestructura.
 ## Restricciones
 
 - Este proyecto utilizará **SÓLO** PNPM para la gestión de dependencias.
+- Queda **estrictamente prohibido** usar `git commit --no-verify` (o `-n`) para
+  saltarse los hooks de formato, pruebas o validación de commits. Además, el
+  workflow de CI en GitHub Actions valida formato, tests y mensajes en cada Pull
+  Request hacia `main`, bloqueando cualquier cambio que incumpla estas reglas.
 
 ### Mejoras futuras (Opcionales)
 
