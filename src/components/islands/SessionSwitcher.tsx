@@ -119,9 +119,13 @@ export function SessionSwitcher({
 
   useEffect(() => {
     setActiveUser(initialUser);
+    setPendingUserId(null);
+    setErrorMessage(null);
   }, [initialUser]);
 
   const selectedValue = pendingUserId ?? activeUser?.id ?? '';
+  const hasActiveUserInList =
+    activeUser !== null && users.some((user) => user.id === activeUser.id);
 
   async function handleSelectChange(
     event: TargetedEvent<HTMLSelectElement>
@@ -275,6 +279,11 @@ export function SessionSwitcher({
               <option value="" disabled={activeUser !== null}>
                 Elegir usuario demo…
               </option>
+              {activeUser !== null && !hasActiveUserInList && (
+                <option key={activeUser.id} value={activeUser.id}>
+                  {activeUser.name}
+                </option>
+              )}
               {users.map((user) => (
                 <option key={user.id} value={user.id}>
                   {user.name}

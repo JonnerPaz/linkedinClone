@@ -522,4 +522,101 @@ describe('SessionSwitcher', () => {
     expect(select.getAttribute('aria-describedby')).toBe(alert.id);
     expect(select.value).toBe('user-ana');
   });
+
+  it('sincroniza el selector cuando initialUser no pertenece a users y permite elegir el primer usuario', async () => {
+    const onSessionChange = vi.fn();
+    fetchMock
+      .mockResolvedValueOnce(
+        mockFetchResponse(
+          { error: { code: 'NOT_FOUND', message: 'Usuario no encontrado.' } },
+          404
+        )
+      )
+      .mockResolvedValueOnce(
+        mockFetchResponse({ data: { user: userLuis } }, 200)
+      );
+
+    render(
+      <SessionSwitcher
+        users={[userLuis, userMaria]}
+        initialUser={userAna}
+        onSessionChange={onSessionChange}
+        reloadOnChange={false}
+      />
+    );
+
+    expect(screen.getByText(/Sesión activa: Ana Torres/)).toBeTruthy();
+
+    const select = screen.getByLabelText('Usuario activo') as HTMLSelectElement;
+    expect(select.value).toBe('user-ana');
+    expect(select.selectedOptions[0]?.textContent).toBe('Ana Torres');
+    expect(screen.getByRole('option', { name: 'Ana Torres' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Luis Mendoza' })).toBeTruthy();
+    expect(
+      screen.getByRole('option', { name: 'María Fernández' })
+    ).toBeTruthy();
+
+    fireEvent.change(select, { target: { value: 'user-luis' } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Usuario no encontrado.'
+      );
+    });
+    expect(select.value).toBe('user-ana');
+    expect(onSessionChange).not.toHaveBeenCalled();
+
+    fireEvent.change(select, { target: { value: 'user-luis' } });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Sesión activa: Luis Mendoza/)).toBeTruthy();
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/session', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ userId: 'user-luis' }),
+    });
+    expect(select.value).toBe('user-luis');
+    expect(screen.queryByRole('option', { name: 'Ana Torres' })).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(onSessionChange).toHaveBeenCalledTimes(1);
+    expect(onSessionChange).toHaveBeenCalledWith(userLuis);
+    expect(reloadSpy).not.toHaveBeenCalled();
+  });
+
+  it('limpia errores previos y aria-invalid al actualizar la prop initialUser', async () => {
+    fetchMock.mockResolvedValueOnce(
+      mockFetchResponse(
+        { error: { code: 'NOT_FOUND', message: 'Usuario no encontrado.' } },
+        404
+      )
+    );
+
+    const { rerender } = render(
+      <SessionSwitcher users={demoUsers} initialUser={userAna} />
+    );
+
+    const select = screen.getByLabelText('Usuario activo') as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: 'user-luis' } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Usuario no encontrado.'
+      );
+    });
+    expect(select.getAttribute('aria-invalid')).toBe('true');
+
+    rerender(<SessionSwitcher users={demoUsers} initialUser={userLuis} />);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+    expect(select.getAttribute('aria-invalid')).toBeNull();
+    expect(select.value).toBe('user-luis');
+    expect(screen.getByText(/Sesión activa: Luis Mendoza/)).toBeTruthy();
+  });
 });
