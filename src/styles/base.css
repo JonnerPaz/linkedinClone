@@ -1,0 +1,76 @@
+@layer base {
+  html {
+    color-scheme: light;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-surface-canvas);
+    color: var(--color-ink-primary);
+    line-height: 1.5;
+  }
+
+  /* Foco visible accesible para navegación por teclado */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  /* Evita borde visual al mover foco programáticamente con el skip link */
+  #contenido-principal:focus {
+    outline: none;
+  }
+
+  #contenido-principal {
+    scroll-margin-top: 1rem;
+  }
+
+  /* Enlace de salto accesible: oculto hasta recibir foco por teclado */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 50;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-control);
+    background-color: var(--color-brand-700);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgb(15 23 42 / 0.2);
+    transform: translateY(-200%);
+    transition: transform 150ms ease;
+  }
+
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

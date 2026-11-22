@@ -1,0 +1,152 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  containerSize?: 'default' | 'narrow' | 'wide';
+  showHeader?: boolean;
+  showFooter?: boolean;
+}
+
+const {
+  title,
+  description = 'Clon de LinkedIn con motivos educativos, con renderizado en servidor.',
+  containerSize = 'default',
+  showHeader = true,
+  showFooter = true,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+
+const containerClassMap: Record<NonNullable<Props['containerSize']>, string> = {
+  default: 'app-container',
+  narrow: 'app-container-narrow',
+  wide: 'app-container-wide',
+};
+
+const containerClass = containerClassMap[containerSize];
+
+// Current routes
+const navLinks = [
+  { href: '/', label: 'Inicio' },
+  { href: '/perfiles', label: 'Perfiles' },
+  { href: '/ofertas', label: 'Ofertas' },
+  { href: '/postulaciones', label: 'Mis postulaciones' },
+];
+
+function isCurrentPath(href: string): boolean {
+  if (href === '/') {
+    return currentPath === '/';
+  }
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title} · Plataforma Profesional</title>
+    <slot name="head" />
+  </head>
+  <body
+    class="flex min-h-dvh flex-col bg-surface-canvas text-ink-primary antialiased"
+  >
+    <a href="#contenido-principal" class="skip-link">
+      Saltar al contenido principal
+    </a>
+
+    {
+      showHeader && (
+        <slot name="header">
+          <header class="border-b border-border-subtle bg-surface-card">
+            <div class="app-container flex flex-wrap items-center justify-between gap-3 py-3">
+              <a
+                href="/"
+                class="inline-flex items-center gap-2 rounded-md text-base font-bold tracking-tight text-brand-700 hover:text-brand-800"
+              >
+                <span
+                  aria-hidden="true"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-sm font-extrabold text-white"
+                >
+                  in
+                </span>
+                <span>Plataforma Profesional</span>
+              </a>
+
+              <nav aria-label="Navegación principal">
+                <ul class="flex flex-wrap items-center gap-1 sm:gap-2">
+                  {navLinks.map((link) => {
+                    const active = isCurrentPath(link.href);
+                    return (
+                      <li>
+                        <a
+                          href={link.href}
+                          aria-current={active ? 'page' : undefined}
+                          class:list={[
+                            'inline-flex min-h-10 items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                            active
+                              ? 'bg-brand-50 font-semibold text-brand-700'
+                              : 'text-ink-secondary hover:bg-surface-muted hover:text-ink-primary',
+                          ]}
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </div>
+          </header>
+        </slot>
+      )
+    }
+
+    <main id="contenido-principal" tabindex="-1" class="flex-1 py-6 sm:py-8">
+      <div class={containerClass}>
+        <slot />
+      </div>
+    </main>
+
+    {
+      showFooter && (
+        <slot name="footer">
+          <footer class="border-t border-border-subtle bg-surface-card">
+            <div class="app-container flex flex-col gap-3 py-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+              <p>
+                Plataforma Profesional y de Empleo · Entorno de demostración con
+                SSR.
+              </p>
+              <nav aria-label="Enlaces de pie de página">
+                <ul class="flex flex-wrap items-center gap-4">
+                  <li>
+                    <a href="/perfiles" class="hover:text-ink-primary">
+                      Perfiles
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/ofertas" class="hover:text-ink-primary">
+                      Ofertas
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/postulaciones" class="hover:text-ink-primary">
+                      Postulaciones
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </footer>
+        </slot>
+      )
+    }
+  </body>
+</html>
