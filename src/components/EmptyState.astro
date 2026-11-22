@@ -1,0 +1,103 @@
+---
+export interface Props {
+  title: string;
+  description?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  actionVariant?: 'primary' | 'secondary';
+  headingLevel?: 'h2' | 'h3';
+  compact?: boolean;
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  actionLabel,
+  actionHref,
+  actionVariant = 'primary',
+  headingLevel = 'h2',
+  compact = false,
+  class: className = '',
+} = Astro.props;
+
+const HeadingTag = headingLevel;
+const hasAction = Boolean(actionLabel && actionHref);
+const hasDefaultSlot = Astro.slots.has('default');
+const actionClass =
+  actionVariant === 'secondary' ? 'btn btn-secondary' : 'btn btn-primary';
+---
+
+<section
+  class:list={[
+    'surface-card flex flex-col items-center border-dashed border-border-strong text-center',
+    compact ? 'px-4 py-6' : 'px-6 py-10 sm:py-12',
+    className,
+  ]}
+>
+  <div
+    aria-hidden="true"
+    class:list={[
+      'flex items-center justify-center rounded-full bg-surface-muted text-ink-muted',
+      compact ? 'mb-3 h-10 w-10' : 'mb-4 h-12 w-12',
+    ]}
+  >
+    <slot name="icon">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class={compact ? 'h-5 w-5' : 'h-6 w-6'}
+      >
+        <path
+          d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"
+        ></path>
+        <path d="M4 13h4l2 2h4l2-2h4"></path>
+      </svg>
+    </slot>
+  </div>
+
+  <HeadingTag
+    class:list={[
+      'font-semibold text-ink-primary',
+      compact ? 'text-base' : 'text-lg',
+    ]}
+  >
+    {title}
+  </HeadingTag>
+
+  {
+    description && (
+      <p
+        class:list={[
+          'mt-1.5 max-w-md text-ink-secondary',
+          compact ? 'text-sm' : 'text-sm sm:text-base',
+        ]}
+      >
+        {description}
+      </p>
+    )
+  }
+
+  {
+    (hasAction || hasDefaultSlot) && (
+      <div
+        class:list={[
+          'flex flex-wrap items-center justify-center gap-3',
+          compact ? 'mt-4' : 'mt-6',
+        ]}
+      >
+        {hasAction && (
+          <a href={actionHref} class={actionClass}>
+            {actionLabel}
+          </a>
+        )}
+        <slot />
+      </div>
+    )
+  }
+</section>
