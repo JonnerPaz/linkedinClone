@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmptyState from '../components/EmptyState.astro';
+import LoadingState from '../components/LoadingState.astro';
+---
+
+<BaseLayout
+  title="Demo UI · Estados"
+  description="Vista de desarrollo para probar visualmente EmptyState y LoadingState."
+>
+  <header class="mb-8 border-b border-border-subtle pb-5">
+    <span class="badge badge-danger">Solo desarrollo</span>
+    <h1 class="mt-2 text-center text-2xl font-bold tracking-tight sm:text-3xl">
+      Catálogo visual de pruebas
+    </h1>
+    <p class="mt-1.5 text-center text-sm text-ink-secondary">
+      Vista temporal para validar estilos, contraste, responsive y accesibilidad
+      por teclado.
+    </p>
+  </header>
+
+  <section aria-labelledby="empty-states-title" class="space-y-6">
+    <h2 id="empty-states-title" class="text-xl font-semibold text-ink-primary">
+      EmptyState
+    </h2>
+
+    <div class="space-y-4">
+      <EmptyState
+        title="No encontramos ofertas con esos filtros"
+        description="Prueba ajustando el texto de búsqueda o cambiando la ubicación y modalidad seleccionadas."
+        actionLabel="Limpiar filtros"
+        actionHref="/ofertas"
+        headingLevel="h3"
+      />
+
+      <EmptyState
+        title="Aún no cargaste experiencia laboral"
+        description="Sumá tus puestos anteriores para destacar tu perfil profesional."
+        actionLabel="Editar perfil"
+        actionHref="/perfiles/editar"
+        actionVariant="secondary"
+        headingLevel="h3"
+        compact
+      />
+
+      <EmptyState
+        title="Inicia sesión para ver tus postulaciones"
+        description="Elegí uno de los usuarios de demostración para consultar tus candidaturas y adjuntos."
+        headingLevel="h3"
+      >
+        <svg
+          slot="icon"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="h-6 w-6"
+        >
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M5 20a7 7 0 0 1 14 0"></path>
+        </svg>
+        <a href="/" class="btn btn-primary">Ir al inicio</a>
+        <a href="/ofertas" class="btn btn-secondary">Explorar ofertas</a>
+      </EmptyState>
+    </div>
+  </section>
+
+  <section aria-labelledby="loading-states-title" class="mt-10 space-y-6">
+    <h2
+      id="loading-states-title"
+      class="text-xl font-semibold text-ink-primary"
+    >
+      LoadingState
+    </h2>
+
+    <div class="space-y-4">
+      <div>
+        <h3 class="mb-2 text-sm font-semibold text-ink-secondary">
+          Variante spinner (default)
+        </h3>
+        <LoadingState label="Cargando ofertas disponibles…" />
+      </div>
+
+      <div>
+        <h3 class="mb-2 text-sm font-semibold text-ink-secondary">
+          Variante skeleton (4 líneas)
+        </h3>
+        <LoadingState
+          variant="skeleton"
+          lines={4}
+          label="Cargando detalle del perfil…"
+        />
+      </div>
+
+      <div>
+        <h3 class="mb-2 text-sm font-semibold text-ink-secondary">
+          Variante inline
+        </h3>
+        <div class="surface-card flex items-center justify-between p-4">
+          <span class="text-sm font-medium text-ink-primary">
+            Guardando cambios del perfil
+          </span>
+          <LoadingState variant="inline" label="Guardando…" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
