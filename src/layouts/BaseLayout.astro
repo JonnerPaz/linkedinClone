@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 export interface Props {
   title: string;
@@ -62,52 +64,7 @@ function isCurrentPath(href: string): boolean {
       Saltar al contenido principal
     </a>
 
-    {
-      showHeader && (
-        <slot name="header">
-          <header class="border-b border-border-subtle bg-surface-card">
-            <div class="app-container flex flex-wrap items-center justify-between gap-3 py-3">
-              <a
-                href="/"
-                class="inline-flex items-center gap-2 rounded-md text-base font-bold tracking-tight text-brand-700 hover:text-brand-800"
-              >
-                <span
-                  aria-hidden="true"
-                  class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-sm font-extrabold text-white"
-                >
-                  in
-                </span>
-                <span>Plataforma Profesional</span>
-              </a>
-
-              <nav aria-label="Navegación principal">
-                <ul class="flex flex-wrap items-center gap-1 sm:gap-2">
-                  {navLinks.map((link) => {
-                    const active = isCurrentPath(link.href);
-                    return (
-                      <li>
-                        <a
-                          href={link.href}
-                          aria-current={active ? 'page' : undefined}
-                          class:list={[
-                            'inline-flex min-h-10 items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                            active
-                              ? 'bg-brand-50 font-semibold text-brand-700'
-                              : 'text-ink-secondary hover:bg-surface-muted hover:text-ink-primary',
-                          ]}
-                        >
-                          {link.label}
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            </div>
-          </header>
-        </slot>
-      )
-    }
+    {showHeader && <Header navLinks={navLinks} isCurrentPath={isCurrentPath} />}
 
     <main id="contenido-principal" tabindex="-1" class="flex-1 py-6 sm:py-8">
       <div class={containerClass}>
@@ -115,38 +72,6 @@ function isCurrentPath(href: string): boolean {
       </div>
     </main>
 
-    {
-      showFooter && (
-        <slot name="footer">
-          <footer class="border-t border-border-subtle bg-surface-card">
-            <div class="app-container flex flex-col gap-3 py-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-              <p>
-                Plataforma Profesional y de Empleo · Entorno de demostración con
-                SSR.
-              </p>
-              <nav aria-label="Enlaces de pie de página">
-                <ul class="flex flex-wrap items-center gap-4">
-                  <li>
-                    <a href="/perfiles" class="hover:text-ink-primary">
-                      Perfiles
-                    </a>
-                  </li>
-                  <li>
-                    <a href="/ofertas" class="hover:text-ink-primary">
-                      Ofertas
-                    </a>
-                  </li>
-                  <li>
-                    <a href="/postulaciones" class="hover:text-ink-primary">
-                      Postulaciones
-                    </a>
-                  </li>
-                </ul>
-              </nav>
-            </div>
-          </footer>
-        </slot>
-      )
-    }
+    {showFooter && <Footer />}
   </body>
 </html>
