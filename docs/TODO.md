@@ -135,7 +135,7 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 `src/middleware.ts`, `src/pages/api/session.ts`, `src/pages/index.astro`,
 `src/pages/404.astro`, `src/pages/500.astro`.
 
-- [ ] Crear `src/layouts/BaseLayout.astro` con HTML semántico, enlace de salto
+- [x] Crear `src/layouts/BaseLayout.astro` con HTML semántico, enlace de salto
       accesible, navegación por teclado y diseño adaptable.
 - [ ] Crear componentes comunes en `src/components/common/`: `Header.astro`,
       `Alert.astro`, `EmptyState.astro`, `LoadingState.astro` y
