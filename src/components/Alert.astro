@@ -25,11 +25,18 @@ const variantClasses: Record<AlertVariant, string> = {
   danger: 'border-danger-200 bg-danger-50 text-danger-700',
 };
 
-const safeVariant: AlertVariant = variant in variantClasses ? variant : 'info';
+const isKnownVariant =
+  typeof variant === 'string' && Object.hasOwn(variantClasses, variant);
+const safeVariant: AlertVariant = isKnownVariant
+  ? (variant as AlertVariant)
+  : 'info';
 
 const resolvedRole: AlertRole =
-  role ??
-  (safeVariant === 'danger' || safeVariant === 'warning' ? 'alert' : 'status');
+  role === 'alert' || role === 'status'
+    ? role
+    : safeVariant === 'danger' || safeVariant === 'warning'
+      ? 'alert'
+      : 'status';
 const ariaLive = resolvedRole === 'alert' ? 'assertive' : 'polite';
 
 const normalizedTitle = typeof title === 'string' ? title.trim() : '';

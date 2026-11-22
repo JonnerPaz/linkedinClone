@@ -187,4 +187,75 @@ describe('Alert.astro', () => {
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).toContain('&lt;img src=x onerror=alert(2)&gt;');
   });
+
+  it('recurre de forma segura a la variante info ante claves de prototipo o variantes inválidas', async () => {
+    const container = await AstroContainer.create();
+    const infoHtml = await container.renderToString(Alert, {
+      props: { variant: 'info', message: 'Referencia' },
+    });
+    const infoSvg = infoHtml.match(/<svg[\s\S]*?<\/svg>/)?.[0];
+    expect(infoSvg).toBeTruthy();
+
+    const invalidVariants = [
+      'toString',
+      'constructor',
+      'valueOf',
+      'hasOwnProperty',
+      '__proto__',
+      'unknown',
+    ];
+
+    for (const invalidVariant of invalidVariants) {
+      const html = await container.renderToString(Alert, {
+        props: {
+          variant: invalidVariant as never,
+          message: `Variante ${invalidVariant}`,
+        },
+      });
+
+      expect(html).toContain('role="status"');
+      expect(html).toContain('aria-live="polite"');
+      expect(html).toContain('border-info-200');
+      expect(html).toContain('bg-info-50');
+      expect(html).toContain('text-info-700');
+      expect(html.match(/<svg[\s\S]*?<\/svg>/)?.[0]).toBe(infoSvg);
+    }
+  });
+
+  it('recurre al rol y aria-live por defecto cuando role es vacío o inválido', async () => {
+    const container = await AstroContainer.create();
+    const invalidRoles = ['', 'invalid', 'banner'];
+
+    for (const invalidRole of invalidRoles) {
+      for (const variant of ['danger', 'warning'] as const) {
+        const html = await container.renderToString(Alert, {
+          props: {
+            variant,
+            role: invalidRole as never,
+            message: 'Alerta crítica',
+          },
+        });
+
+        expect(html).toContain('role="alert"');
+        expect(html).toContain('aria-live="assertive"');
+        expect(html).not.toContain('role=""');
+        expect(html).not.toMatch(/<div[^>]*\srole(?=[\s>])/);
+      }
+
+      for (const variant of ['info', 'success'] as const) {
+        const html = await container.renderToString(Alert, {
+          props: {
+            variant,
+            role: invalidRole as never,
+            message: 'Aviso informativo',
+          },
+        });
+
+        expect(html).toContain('role="status"');
+        expect(html).toContain('aria-live="polite"');
+        expect(html).not.toContain('role=""');
+        expect(html).not.toMatch(/<div[^>]*\srole(?=[\s>])/);
+      }
+    }
+  });
 });
