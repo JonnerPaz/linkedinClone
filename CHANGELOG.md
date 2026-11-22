@@ -1,3 +1,9 @@
+# [1.2.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.1.0...v1.2.0) (2026-11-22)
+
+### Features
+
+* **base:** add `BaseLayout` with styles ([d24137b](https://github.com/JonnerPaz/linkedinClone/commit/d24137b164eccfbfc43ea852085bdd61dc50aa2e))
+
 # [1.1.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.0.0...v1.1.0) (2026-11-21)
 
 ### Features
