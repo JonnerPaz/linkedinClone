@@ -137,21 +137,21 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 
 - [x] Crear `src/layouts/BaseLayout.astro` con HTML semántico, enlace de salto
       accesible, navegación por teclado y diseño adaptable.
-- [ ] Crear componentes comunes en `src/components/common/`: `Header.astro`,
+- [x] Crear componentes comunes en `src/components/common/`: `Header.astro`,
       `Alert.astro`, `EmptyState.astro`, `LoadingState.astro` y
       `FieldError.astro`.
-- [ ] Implementar `src/middleware.ts` para leer la cookie `activeUserId` y
+- [x] Implementar `src/middleware.ts` para leer la cookie `activeUserId` y
       cargar `Astro.locals.user`.
-- [ ] Implementar lectura/escritura de cookie HTTP de sesión simulada en
+- [x] Implementar lectura/escritura de cookie HTTP de sesión simulada en
       `src/lib/server/session.ts` (`Astro.cookies`, `path: '/'`).
-- [ ] Crear endpoint BFF `src/pages/api/session.ts` (`POST` para iniciar/cambiar
+- [x] Crear endpoint BFF `src/pages/api/session.ts` (`POST` para iniciar/cambiar
       usuario activo, `DELETE` para cerrar sesión y `GET` para consultar el
       usuario activo).
-- [ ] Crear isla Preact `SessionSwitcher.tsx` para seleccionar usuario demo o
+- [x] Crear isla Preact `SessionSwitcher.tsx` para seleccionar usuario demo o
       cerrar sesión y refrescar vistas y acciones según la sesión activa.
-- [ ] Implementar página de inicio `src/pages/index.astro` con acceso rápido a
+- [x] Implementar página de inicio `src/pages/index.astro` con acceso rápido a
       perfiles, ofertas y postulaciones.
-- [ ] Crear páginas `src/pages/404.astro` y `src/pages/500.astro` con el layout
+- [x] Crear páginas `src/pages/404.astro` y `src/pages/500.astro` con el layout
       base.
 - [ ] Verificar que el header muestra el usuario activo desde el servidor, sin
       parpadeo de hidratación.
