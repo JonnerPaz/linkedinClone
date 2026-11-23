@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.3.0...v1.4.0) (2026-11-23)
+
+### Features
+
+* **home:** add quick-access navigation links and auth alert on index ([ebbe71e](https://github.com/JonnerPaz/linkedinClone/commit/ebbe71e741139d273169bdf4a55aa13d29aa7f24))
+* **layout:** wire SessionSwitcher and SSR user state into Header and BaseLayout ([b48c215](https://github.com/JonnerPaz/linkedinClone/commit/b48c21554a5b320e5086b64b7647f9298c90151a))
+
 # [1.3.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.2.0...v1.3.0) (2026-11-23)
 
 ### Bug Fixes
