@@ -153,7 +153,7 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
       perfiles, ofertas y postulaciones.
 - [x] Crear páginas `src/pages/404.astro` y `src/pages/500.astro` con el layout
       base.
-- [ ] Verificar que el header muestra el usuario activo desde el servidor, sin
+- [x] Verificar que el header muestra el usuario activo desde el servidor, sin
       parpadeo de hidratación.
 
 ### Integrante 2 — Perfiles profesionales (Visualización SSR y Edición)
