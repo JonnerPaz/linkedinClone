@@ -1,10 +1,15 @@
 ---
+import type { UserSummary } from '../lib/types';
+import SessionSwitcher from './islands/SessionSwitcher';
+
 export interface Props {
   navLinks: { href: string; label: string }[];
   isCurrentPath: (href: string) => boolean;
+  activeUser?: UserSummary | null;
+  users?: UserSummary[];
 }
 
-const { navLinks, isCurrentPath } = Astro.props;
+const { navLinks, isCurrentPath, activeUser = null, users = [] } = Astro.props;
 ---
 
 <slot name="header">
@@ -50,6 +55,8 @@ const { navLinks, isCurrentPath } = Astro.props;
           }
         </ul>
       </nav>
+
+      <SessionSwitcher client:load users={users} initialUser={activeUser} />
     </div>
   </header>
 </slot>
