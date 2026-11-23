@@ -1,3 +1,20 @@
+# [1.3.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.2.0...v1.3.0) (2026-11-23)
+
+### Bug Fixes
+
+* **common-states:** harden Alert variant and role runtime guards ([e65e261](https://github.com/JonnerPaz/linkedinClone/commit/e65e261fe2048c21f6cb9f7ed15dc12335f22638))
+* **session-ui:** handle out-of-list active user and reset error on prop sync ([d3068b6](https://github.com/JonnerPaz/linkedinClone/commit/d3068b627d32ac7b553527a819c3529e95c478a9))
+
+### Features
+
+* add `EmptyState` and `LoadingState` components ([97ab08f](https://github.com/JonnerPaz/linkedinClone/commit/97ab08fc3150950101b0cbe4d804a441bf718bbd))
+* add Header and Footer components ([bf1923e](https://github.com/JonnerPaz/linkedinClone/commit/bf1923e094a4fdbf7839371c83a41254f54dd6d8))
+* add session summary helper ([300ca24](https://github.com/JonnerPaz/linkedinClone/commit/300ca24adedac35514d661868c4fe53d373fc12b))
+* add ui-demo to view ui components ([281fb62](https://github.com/JonnerPaz/linkedinClone/commit/281fb627ad8aa98092317a8b37c814d34205bb25))
+* **common-states:** add Alert, FieldError, 404 and 500 error pages ([0ad32d1](https://github.com/JonnerPaz/linkedinClone/commit/0ad32d12d82ea60687d19925e4c5cc543e151a7d))
+* **session-ui:** add SessionSwitcher island and tests ([ece9d6c](https://github.com/JonnerPaz/linkedinClone/commit/ece9d6c2fe160ad5f993b09a014b556a39a0096a))
+* **session:** add session middleware and /api/session endpoint ([6d9f882](https://github.com/JonnerPaz/linkedinClone/commit/6d9f882000e35dac9323d96d350e12d635468dd1))
+
 # [1.2.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.1.0...v1.2.0) (2026-11-22)
 
 ### Features
