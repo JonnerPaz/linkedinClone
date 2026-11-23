@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+Astro.response.status = 404;
+---
+
+<BaseLayout
+  title="Página no encontrada"
+  description="La página que estás buscando no existe o ya no está disponible."
+  containerSize="narrow"
+>
+  <section aria-labelledby="error-404-title" class="surface-card p-6 sm:p-8">
+    <div class="flex items-center gap-3">
+      <span
+        aria-hidden="true"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-warning-50 text-warning-700"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="h-5 w-5"
+        >
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+      </span>
+      <span class="badge badge-warning">Error 404</span>
+    </div>
+
+    <h1
+      id="error-404-title"
+      class="mt-4 text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl"
+    >
+      Página no encontrada
+    </h1>
+
+    <p class="mt-2 max-w-prose text-ink-secondary">
+      No pudimos encontrar la ruta solicitada. Es posible que el enlace esté
+      desactualizado, que la dirección tenga un error o que el recurso ya no
+      esté disponible.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <a href="/" class="btn btn-primary">Volver al inicio</a>
+      <a href="/ofertas" class="btn btn-secondary">Explorar ofertas</a>
+    </div>
+  </section>
+</BaseLayout>

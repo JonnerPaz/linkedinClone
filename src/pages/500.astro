@@ -1,0 +1,67 @@
+---
+import Alert from '../components/Alert.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export interface Props {
+  error?: unknown;
+}
+
+Astro.response.status = 500;
+
+const { error: _error } = Astro.props;
+---
+
+<BaseLayout
+  title="Error del servidor"
+  description="Ocurrió un error inesperado al procesar la solicitud."
+  containerSize="narrow"
+>
+  <section aria-labelledby="error-500-title" class="surface-card p-6 sm:p-8">
+    <div class="flex items-center gap-3">
+      <span
+        aria-hidden="true"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-danger-50 text-danger-700"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="h-5 w-5"
+        >
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 8v5"></path>
+          <path d="M12 16h.01"></path>
+        </svg>
+      </span>
+      <span class="badge badge-danger">Error 500</span>
+    </div>
+
+    <h1
+      id="error-500-title"
+      class="mt-4 text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl"
+    >
+      Ocurrió un error inesperado
+    </h1>
+
+    <p class="mt-2 max-w-prose text-ink-secondary">
+      Tuvimos un problema interno al cargar esta página. Podés recargar en unos
+      segundos o regresar a una sección principal de la plataforma.
+    </p>
+
+    <Alert
+      variant="danger"
+      title="No pudimos completar tu solicitud"
+      message="Intentá nuevamente más tarde o volvé al inicio para continuar navegando."
+      class="mt-5"
+    />
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <a href="/" class="btn btn-primary">Volver al inicio</a>
+      <a href="/ofertas" class="btn btn-secondary">Explorar ofertas</a>
+    </div>
+  </section>
+</BaseLayout>
