@@ -1,0 +1,57 @@
+---
+import { MODALITY_LABELS, type JobOffer } from '../../lib/types';
+import OfferStatusBadge from './OfferStatusBadge.astro';
+
+export interface Props {
+  offer: JobOffer;
+  ownerName?: string | null;
+  class?: string;
+}
+
+const { offer, ownerName = null, class: className = '' } = Astro.props;
+---
+
+<article
+  class:list={[
+    'surface-card p-4 transition-colors hover:border-brand-600 sm:p-5',
+    className,
+  ]}
+>
+  <div class="flex flex-wrap items-start justify-between gap-2">
+    <h3 class="text-base font-semibold text-ink-primary">
+      <a
+        href={`/ofertas/${offer.id}`}
+        class="rounded-sm hover:text-brand-700 hover:underline"
+      >
+        {offer.title}
+      </a>
+    </h3>
+    <div class="flex flex-wrap items-center gap-2">
+      <OfferStatusBadge status={offer.status} />
+      <span class="badge badge-brand">
+        {MODALITY_LABELS[offer.modality]}
+      </span>
+    </div>
+  </div>
+
+  <p class="mt-1 text-sm text-ink-secondary">
+    {offer.company} · {offer.location}
+  </p>
+
+  {
+    ownerName && (
+      <p class="mt-0.5 text-xs text-ink-muted">Responsable: {ownerName}</p>
+    )
+  }
+
+  <p class="mt-2 line-clamp-3 text-sm text-ink-secondary">
+    {offer.description}
+  </p>
+
+  <a
+    href={`/ofertas/${offer.id}`}
+    class="mt-3 inline-flex items-center text-sm font-semibold text-brand-700 hover:underline"
+  >
+    Ver detalle<span class="sr-only"> de {offer.title}</span>
+  </a>
+</article>
