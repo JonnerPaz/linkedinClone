@@ -1,3 +1,14 @@
+# [1.5.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.4.0...v1.5.0) (2026-11-30)
+
+### Features
+
+* **api:** add offer detail, update and withdraw endpoint ([1cc4051](https://github.com/JonnerPaz/linkedinClone/commit/1cc4051a64055da44a907cf4883ba28b5524a92e))
+* **api:** add offers collection endpoint and HTTP helpers ([4032e65](https://github.com/JonnerPaz/linkedinClone/commit/4032e65ef94669ed0873af82ef5d922b659bc0ee))
+* **offers-ui:** add offer status badge and card ([703d751](https://github.com/JonnerPaz/linkedinClone/commit/703d751d929ef1538f2dce7333481621fa3e39f1))
+* **offers-ui:** add SSR offer filters form ([6a25376](https://github.com/JonnerPaz/linkedinClone/commit/6a253768fda2df6d2267bd7ee15b834501c0de14))
+* **offers:** add client-side offer form validation ([6e376aa](https://github.com/JonnerPaz/linkedinClone/commit/6e376aa39a933d42508fffb56eb8863d9eadc49c))
+* **offers:** add offer filter parsing helpers ([dc4a3c0](https://github.com/JonnerPaz/linkedinClone/commit/dc4a3c0f594c8db46e7254216fbea745a3707724))
+
 # [1.4.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.3.0...v1.4.0) (2026-11-23)
 
 ### Features
