@@ -7,7 +7,7 @@ export class NotFoundError extends Error {
 
 export class ForbiddenError extends Error {
   constructor(
-    message = 'No tenés permiso para esta acción',
+    message = 'No tienes permiso para esta acción',
     public code: 'FORBIDDEN' | 'OWN_OFFER' = 'FORBIDDEN'
   ) {
     super(message);
@@ -28,7 +28,7 @@ export class ConflictError extends Error {
 
 export class ValidationError extends Error {
   constructor(public fieldErrors: Record<string, string>) {
-    super('Revisá los campos marcados');
+    super('Revisa los campos marcados');
     this.name = 'ValidationError';
   }
 }
