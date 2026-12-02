@@ -1,0 +1,92 @@
+---
+import Alert from '../Alert.astro';
+import type { Application, JobOffer, UserProfile } from '../../lib/types';
+
+export interface Props {
+  offer: JobOffer;
+  user: UserProfile | null;
+  application?: Application | null;
+  class?: string;
+}
+
+const { offer, user, application = null, class: className = '' } = Astro.props;
+
+const isOwner = Boolean(user && user.id === offer.ownerId);
+const canApply =
+  offer.status === 'active' &&
+  Boolean(user) &&
+  !isOwner &&
+  application === null;
+const hasDefaultSlot = Astro.slots.has('default');
+---
+
+<section
+  aria-labelledby="apply-title"
+  class:list={['surface-card mt-6 p-4 sm:p-5', className]}
+>
+  <h2 id="apply-title" class="text-base font-semibold text-ink-primary">
+    Postulaciones
+  </h2>
+
+  {
+    offer.status === 'withdrawn' && (
+      <Alert
+        variant="warning"
+        title="Oferta retirada"
+        message="Esta oferta ya no acepta postulaciones."
+        class="mt-3"
+      />
+    )
+  }
+
+  {
+    offer.status === 'active' && !user && (
+      <Alert
+        variant="info"
+        title="Inicia sesión para postularte"
+        class="mt-3"
+      />
+    )
+  }
+
+  {
+    offer.status === 'active' && user && isOwner && (
+      <Alert
+        variant="info"
+        title="Esta es tu oferta"
+        message="No puedes postularte a una oferta propia."
+        class="mt-3"
+      />
+    )
+  }
+
+  {
+    offer.status === 'active' && user && !isOwner && application && (
+      <Alert
+        variant="success"
+        title="Ya te postulaste"
+        message="Tu candidatura fue registrada para esta oferta."
+        class="mt-3"
+      />
+    )
+  }
+
+  {
+    canApply && !hasDefaultSlot && (
+      <Alert
+        variant="info"
+        title="Postulación disponible"
+        message="El formulario de postulación se integrará en esta sección."
+        class="mt-3"
+      />
+    )
+  }
+
+  {
+    canApply && hasDefaultSlot && (
+      <div class="mt-3">
+        <slot />
+      </div>
+    )
+  }
+</section>
