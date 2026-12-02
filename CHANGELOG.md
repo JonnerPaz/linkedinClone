@@ -1,3 +1,11 @@
+# [1.6.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.5.0...v1.6.0) (2026-12-02)
+
+### Features
+
+* **offers-ui:** add application call-to-action ([a743fb4](https://github.com/JonnerPaz/linkedinClone/commit/a743fb49c8bb8558eaf20bc2ad8b8631074dc90c))
+* **offers:** add offer form and withdraw islands ([c990948](https://github.com/JonnerPaz/linkedinClone/commit/c99094875c18c5c540a106b7881816f36630c838))
+* **offers:** add SSR offers listing page ([f2e8010](https://github.com/JonnerPaz/linkedinClone/commit/f2e8010ba4a6b25980f4ecaa45e1bf62eab3704a))
+
 # [1.5.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.4.0...v1.5.0) (2026-11-30)
 
 ### Features
