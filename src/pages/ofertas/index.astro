@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import OfferCard from '../../components/offers/OfferCard.astro';
+import OfferFilters from '../../components/offers/OfferFilters.astro';
+import { getRepository } from '../../lib/server';
+import { parseOfferFilters } from '../../lib/shared/offerFilters';
+
+const activeUser = Astro.locals.user ?? null;
+const filters = parseOfferFilters(Astro.url.searchParams);
+
+const repository = getRepository();
+const [offers, users] = await Promise.all([
+  repository.listOffers(filters),
+  repository.listUsers(),
+]);
+
+const ownerNames = new Map(users.map((user) => [user.id, user.name]));
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim();
+const location = (Astro.url.searchParams.get('ubicacion') ?? '').trim();
+const modality = filters.modality ?? '';
+const hasFilters = Boolean(q || location || modality);
+---
+
+<BaseLayout title="Ofertas">
+  <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-sm font-semibold text-brand-700">
+        Oportunidades laborales
+      </p>
+      <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+        Ofertas de empleo
+      </h1>
+      <p class="mt-1 max-w-2xl text-ink-secondary">
+        Busca por texto, ubicación o modalidad.
+      </p>
+    </div>
+    {
+      activeUser && (
+        <a href="/ofertas/nueva" class="btn btn-primary">
+          Publicar oferta
+        </a>
+      )
+    }
+  </header>
+
+  <OfferFilters
+    q={q}
+    location={location}
+    modality={modality}
+    resultCount={offers.length}
+    class="mb-6"
+  />
+
+  {
+    offers.length === 0 ? (
+      <EmptyState
+        title={
+          hasFilters
+            ? 'No encontramos ofertas con esos filtros'
+            : 'No hay ofertas activas'
+        }
+        description={
+          hasFilters
+            ? 'Prueba ajustando el texto de búsqueda o cambiando la ubicación y modalidad.'
+            : 'Vuelve más tarde o publica una nueva oportunidad laboral.'
+        }
+        actionLabel={
+          hasFilters
+            ? 'Limpiar filtros'
+            : activeUser
+              ? 'Publicar oferta'
+              : undefined
+        }
+        actionHref={
+          hasFilters ? '/ofertas' : activeUser ? '/ofertas/nueva' : undefined
+        }
+      />
+    ) : (
+      <ul class="space-y-4" aria-label="Listado de ofertas">
+        {offers.map((offer) => (
+          <li>
+            <OfferCard
+              offer={offer}
+              ownerName={ownerNames.get(offer.ownerId) ?? null}
+            />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>
