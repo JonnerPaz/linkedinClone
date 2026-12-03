@@ -1,0 +1,28 @@
+---
+import { MODALITY_LABELS, type JobOffer } from '../../lib/types';
+
+export interface Props {
+  offer: Pick<JobOffer, 'company' | 'location' | 'modality'>;
+  ownerName?: string | null;
+  class?: string;
+}
+
+const { offer, ownerName = null, class: className = '' } = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-secondary',
+    className,
+  ]}
+>
+  <span class="font-semibold text-ink-primary">{offer.company}</span>
+  <span aria-hidden="true">·</span>
+  <span>{offer.location}</span>
+  <span class="badge badge-brand">{MODALITY_LABELS[offer.modality]}</span>
+  {
+    ownerName && (
+      <span class="text-xs text-ink-muted">Responsable: {ownerName}</span>
+    )
+  }
+</div>

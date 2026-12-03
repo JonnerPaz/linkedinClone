@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Alert from '../../components/Alert.astro';
+import ApplyCta from '../../components/offers/ApplyCta.astro';
+import OfferStatusBadge from '../../components/offers/OfferStatusBadge.astro';
+import WithdrawOfferButton from '../../components/offers/WithdrawOfferButton';
+import { getRepository } from '../../lib/server';
+import { MODALITY_LABELS } from '../../lib/types';
+
+const { id } = Astro.params;
+const repository = getRepository();
+const offer = id ? await repository.getOffer(id) : null;
+
+if (!offer) {
+  Astro.response.status = 404;
+}
+
+const activeUser = Astro.locals.user ?? null;
+const isOwner = Boolean(activeUser && offer && activeUser.id === offer.ownerId);
+const owner = offer ? await repository.getUser(offer.ownerId) : null;
+const application =
+  offer && activeUser && !isOwner
+    ? await repository.findApplication(activeUser.id, offer.id)
+    : null;
+
+const formatDate = (value: string): string =>
+  new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(
+    new Date(value)
+  );
+---
+
+{
+  offer ? (
+    <BaseLayout title={offer.title}>
+      <nav aria-label="Migas de pan" class="mb-4 text-sm">
+        <a href="/ofertas" class="text-brand-700 hover:underline">
+          ← Volver a ofertas
+        </a>
+      </nav>
+
+      <article class="surface-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
+              {offer.title}
+            </h1>
+            <p class="mt-1 text-ink-secondary">
+              {offer.company} · {offer.location}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <OfferStatusBadge status={offer.status} />
+            <span class="badge badge-brand">
+              {MODALITY_LABELS[offer.modality]}
+            </span>
+          </div>
+        </div>
+
+        <dl class="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <dt class="font-semibold text-ink-primary">Responsable</dt>
+            <dd class="text-ink-secondary">{owner?.name ?? 'No disponible'}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink-primary">Publicada</dt>
+            <dd class="text-ink-secondary">
+              <time datetime={offer.createdAt}>
+                {formatDate(offer.createdAt)}
+              </time>
+            </dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink-primary">Última actualización</dt>
+            <dd class="text-ink-secondary">
+              <time datetime={offer.updatedAt}>
+                {formatDate(offer.updatedAt)}
+              </time>
+            </dd>
+          </div>
+        </dl>
+
+        {offer.status === 'withdrawn' && (
+          <Alert
+            variant="warning"
+            title="Oferta retirada"
+            message="Esta oferta fue retirada por su responsable. No admite edición ni nuevas postulaciones."
+            class="mt-5"
+          />
+        )}
+
+        <section aria-labelledby="offer-description" class="mt-6">
+          <h2 id="offer-description" class="text-lg font-semibold">
+            Descripción
+          </h2>
+          <p class="mt-2 whitespace-pre-line text-ink-secondary">
+            {offer.description}
+          </p>
+        </section>
+
+        <section aria-labelledby="offer-requirements" class="mt-6">
+          <h2 id="offer-requirements" class="text-lg font-semibold">
+            Requisitos
+          </h2>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-ink-secondary">
+            {offer.requirements.map((requirement) => (
+              <li>{requirement}</li>
+            ))}
+          </ul>
+        </section>
+
+        {isOwner && offer.status === 'active' && (
+          <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-5">
+            <a href={`/ofertas/${offer.id}/editar`} class="btn btn-secondary">
+              Editar oferta
+            </a>
+            <WithdrawOfferButton
+              client:load
+              offerId={offer.id}
+              offerTitle={offer.title}
+            />
+          </div>
+        )}
+      </article>
+
+      <ApplyCta offer={offer} user={activeUser} application={application} />
+    </BaseLayout>
+  ) : (
+    <BaseLayout title="Oferta no encontrada" containerSize="narrow">
+      <section
+        aria-labelledby="offer-not-found"
+        class="surface-card p-6 sm:p-8"
+      >
+        <span class="badge badge-warning">Error 404</span>
+        <h1
+          id="offer-not-found"
+          class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl"
+        >
+          Oferta no encontrada
+        </h1>
+        <p class="mt-2 text-ink-secondary">
+          La oferta que buscas no existe o ya no está disponible.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a href="/ofertas" class="btn btn-primary">
+            Ver todas las ofertas
+          </a>
+          <a href="/" class="btn btn-secondary">
+            Volver al inicio
+          </a>
+        </div>
+      </section>
+    </BaseLayout>
+  )
+}
