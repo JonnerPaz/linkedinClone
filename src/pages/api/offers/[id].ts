@@ -34,7 +34,7 @@ export const PATCH: APIRoute = async ({ params, locals, request }) => {
     return errorResponse(
       401,
       'UNAUTHORIZED',
-      'Necesitás iniciar sesión para editar una oferta.'
+      'Necesitas iniciar sesión para editar una oferta.'
     );
   }
 
@@ -47,7 +47,7 @@ export const PATCH: APIRoute = async ({ params, locals, request }) => {
     return errorResponse(
       422,
       'VALIDATION_ERROR',
-      'Revisá los campos marcados.',
+      'Revisa los campos marcados.',
       { form: 'El cuerpo de la solicitud no es válido.' }
     );
   }
@@ -58,7 +58,7 @@ export const PATCH: APIRoute = async ({ params, locals, request }) => {
     return errorResponse(
       422,
       'VALIDATION_ERROR',
-      'Revisá los campos marcados.',
+      'Revisa los campos marcados.',
       errors
     );
   }
@@ -81,7 +81,7 @@ export const DELETE: APIRoute = async ({ params, locals }) => {
     return errorResponse(
       401,
       'UNAUTHORIZED',
-      'Necesitás iniciar sesión para retirar una oferta.'
+      'Necesitas iniciar sesión para retirar una oferta.'
     );
   }
 

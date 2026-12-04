@@ -47,7 +47,7 @@ export async function readJsonBody(
       response: errorResponse(
         422,
         'VALIDATION_ERROR',
-        'Revisá los campos marcados.',
+        'Revisa los campos marcados.',
         { form: 'El cuerpo de la solicitud no es un JSON válido.' }
       ),
     };
@@ -59,7 +59,7 @@ export function mapDomainError(error: unknown): Response {
     return errorResponse(
       422,
       'VALIDATION_ERROR',
-      'Revisá los campos marcados.',
+      'Revisa los campos marcados.',
       error.fieldErrors
     );
   }
@@ -79,6 +79,6 @@ export function mapDomainError(error: unknown): Response {
   return errorResponse(
     500,
     'INTERNAL_ERROR',
-    'Ocurrió un error inesperado. Intentá nuevamente.'
+    'Ocurrió un error inesperado. Intenta nuevamente.'
   );
 }

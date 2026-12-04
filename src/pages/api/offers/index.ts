@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
     return errorResponse(
       401,
       'UNAUTHORIZED',
-      'Necesitás iniciar sesión para publicar una oferta.'
+      'Necesitas iniciar sesión para publicar una oferta.'
     );
   }
 
@@ -45,7 +45,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
     return errorResponse(
       422,
       'VALIDATION_ERROR',
-      'Revisá los campos marcados.',
+      'Revisa los campos marcados.',
       { form: 'El cuerpo de la solicitud no es válido.' }
     );
   }
@@ -56,7 +56,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
     return errorResponse(
       422,
       'VALIDATION_ERROR',
-      'Revisá los campos marcados.',
+      'Revisa los campos marcados.',
       errors
     );
   }

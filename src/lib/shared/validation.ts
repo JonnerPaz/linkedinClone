@@ -157,7 +157,7 @@ export function validateProfileInput(input: ProfileUpdateInput): FieldErrors {
   if (!Array.isArray(input.experience)) {
     errors.experience = 'La experiencia debe ser una lista válida.';
   } else if (normalized.experience.length > 10) {
-    errors.experience = 'Podés cargar hasta 10 experiencias.';
+    errors.experience = 'Puedes cargar hasta 10 experiencias.';
   } else {
     normalized.experience.forEach((item, index) => {
       const prefix = `experience.${index}`;
@@ -199,7 +199,7 @@ export function validateProfileInput(input: ProfileUpdateInput): FieldErrors {
   if (!Array.isArray(input.education)) {
     errors.education = 'La formación debe ser una lista válida.';
   } else if (normalized.education.length > 10) {
-    errors.education = 'Podés cargar hasta 10 estudios.';
+    errors.education = 'Puedes cargar hasta 10 estudios.';
   } else {
     normalized.education.forEach((item, index) => {
       const prefix = `education.${index}`;
@@ -240,7 +240,7 @@ export function validateProfileInput(input: ProfileUpdateInput): FieldErrors {
   if (!Array.isArray(input.skills)) {
     errors.skills = 'Las habilidades deben ser una lista válida.';
   } else if (normalized.skills.length > 20) {
-    errors.skills = 'Podés cargar hasta 20 habilidades.';
+    errors.skills = 'Puedes cargar hasta 20 habilidades.';
   } else {
     const seen = new Set<string>();
     normalized.skills.forEach((skill, index) => {
@@ -299,7 +299,7 @@ export function validateOfferInput(input: OfferInput): FieldErrors {
   }
 
   if (!VALID_MODALITIES.has(normalized.modality)) {
-    errors.modality = 'Seleccioná una modalidad válida.';
+    errors.modality = 'Selecciona una modalidad válida.';
   }
 
   if (
@@ -315,7 +315,7 @@ export function validateOfferInput(input: OfferInput): FieldErrors {
     normalized.requirements.length < 1 ||
     normalized.requirements.length > 10
   ) {
-    errors.requirements = 'Agregá entre 1 y 10 requisitos.';
+    errors.requirements = 'Agrega entre 1 y 10 requisitos.';
   } else {
     normalized.requirements.forEach((req, index) => {
       if (req.length < 3 || req.length > 200) {
@@ -339,7 +339,7 @@ export function validateAttachmentMeta(
   const errors: FieldErrors = {};
 
   if (!attachment || typeof attachment !== 'object') {
-    errors.attachment = 'Adjuntá un archivo válido (PDF, DOC o DOCX).';
+    errors.attachment = 'Adjunta un archivo válido (PDF, DOC o DOCX).';
     return errors;
   }
 
@@ -430,7 +430,7 @@ export function validateSessionInput(input: { userId?: unknown }): FieldErrors {
     typeof input?.userId === 'string' ? normalizeString(input.userId) : '';
 
   if (userId.length === 0) {
-    errors.userId = 'Seleccioná un usuario válido.';
+    errors.userId = 'Selecciona un usuario válido.';
   }
 
   return errors;
