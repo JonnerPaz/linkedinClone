@@ -273,7 +273,7 @@ export class JsonRepository implements Repository {
       const existing = db.offers[index];
       if (existing.ownerId !== ownerId) {
         throw new ForbiddenError(
-          'No tenés permiso para editar esta oferta.',
+          'No tienes permiso para editar esta oferta.',
           'FORBIDDEN'
         );
       }
@@ -311,7 +311,7 @@ export class JsonRepository implements Repository {
       const existing = db.offers[index];
       if (existing.ownerId !== ownerId) {
         throw new ForbiddenError(
-          'No tenés permiso para retirar esta oferta.',
+          'No tienes permiso para retirar esta oferta.',
           'FORBIDDEN'
         );
       }
@@ -392,14 +392,14 @@ export class JsonRepository implements Repository {
 
       if (offer.status !== 'active') {
         throw new ConflictError(
-          'No podés postularte a una oferta retirada.',
+          'No puedes postularte a una oferta retirada.',
           'OFFER_WITHDRAWN'
         );
       }
 
       if (offer.ownerId === userId) {
         throw new ForbiddenError(
-          'No podés postularte a tu propia oferta.',
+          'No puedes postularte a tu propia oferta.',
           'OWN_OFFER'
         );
       }

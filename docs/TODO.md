@@ -188,29 +188,29 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 **Archivos propios:** `src/pages/ofertas/*`, `src/pages/api/offers/*`,
 `src/components/offers/*`, `src/lib/client/offerValidation.ts`.
 
-- [ ] Crear listado de ofertas en SSR (`src/pages/ofertas/index.astro`) con
+- [x] Crear listado de ofertas en SSR (`src/pages/ofertas/index.astro`) con
       título, empresa o responsable, ubicación, modalidad y descripción
       resumida.
-- [ ] Implementar búsqueda por texto y filtros por ubicación y modalidad
+- [x] Implementar búsqueda por texto y filtros por ubicación y modalidad
       mediante query params (`/ofertas?q=&ubicacion=&modalidad=`) resueltos en
       SSR, incluyendo estado "sin resultados".
-- [ ] Verificar que los filtros funcionan sin JavaScript: formulario `GET` y
+- [x] Verificar que los filtros funcionan sin JavaScript: formulario `GET` y
       servidor filtrando.
-- [ ] Crear detalle de oferta en **SSR obligatorio**
+- [x] Crear detalle de oferta en **SSR obligatorio**
       (`src/pages/ofertas/[id].astro`) con información completa, requisitos,
       punto de acceso a postulación y estado `404`/error si no existe.
-- [ ] Crear endpoints BFF `src/pages/api/offers/index.ts` y
+- [x] Crear endpoints BFF `src/pages/api/offers/index.ts` y
       `src/pages/api/offers/[id].ts` para crear, editar y retirar ofertas del
       usuario activo.
-- [ ] Crear formularios accesibles para publicar
+- [x] Crear formularios accesibles para publicar
       (`src/pages/ofertas/nueva.astro`) y editar
       (`src/pages/ofertas/[id]/editar.astro`) ofertas con validación por campo y
       estados diferenciados (carga, éxito, error).
-- [ ] Implementar acción para retirar una oferta propia (con confirmación
+- [x] Implementar acción para retirar una oferta propia (con confirmación
       accesible) reflejando el cambio en listado y detalle tras recargar.
-- [ ] Verificar que una oferta retirada no se pueda editar y no permita
+- [x] Verificar que una oferta retirada no se pueda editar y no permita
       postulación; el detalle debe mostrar un aviso.
-- [ ] Verificar que las páginas SSR de ofertas lean el repositorio directamente
+- [x] Verificar que las páginas SSR de ofertas lean el repositorio directamente
       y no hagan `fetch` a `/api/*`.
 
 ### Integrante 4 — Postulaciones, Adjuntos (`IndexedDB`) y Mis postulaciones

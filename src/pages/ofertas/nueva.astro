@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OfferForm from '../../components/offers/OfferForm';
+import { createEmptyOfferForm } from '../../lib/client/offerValidation';
+
+const activeUser = Astro.locals.user;
+if (!activeUser) {
+  return Astro.redirect('/?auth=required');
+}
+---
+
+<BaseLayout title="Publicar oferta" containerSize="narrow">
+  <header class="mb-6">
+    <p class="text-sm font-semibold text-brand-700">Nueva oportunidad</p>
+    <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+      Publicar oferta
+    </h1>
+    <p class="mt-1 text-ink-secondary">
+      Completa los datos. La oferta quedará asociada a tu perfil ({
+        activeUser.name
+      }).
+    </p>
+  </header>
+
+  <OfferForm client:load mode="create" initialValues={createEmptyOfferForm()} />
+</BaseLayout>

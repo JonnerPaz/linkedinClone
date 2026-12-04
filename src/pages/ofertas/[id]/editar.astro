@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Alert from '../../../components/Alert.astro';
+import OfferForm from '../../../components/offers/OfferForm';
+import { offerToFormValues } from '../../../lib/client/offerValidation';
+import { getRepository } from '../../../lib/server';
+
+const { id } = Astro.params;
+const activeUser = Astro.locals.user;
+if (!activeUser) {
+  return Astro.redirect('/?auth=required');
+}
+
+const offer = id ? await getRepository().getOffer(id) : null;
+
+if (!offer) {
+  Astro.response.status = 404;
+} else if (offer.ownerId !== activeUser.id) {
+  Astro.response.status = 403;
+}
+
+const view = !offer
+  ? 'not-found'
+  : offer.ownerId !== activeUser.id
+    ? 'forbidden'
+    : offer.status === 'withdrawn'
+      ? 'withdrawn'
+      : 'form';
+---
+
+{
+  view === 'not-found' && (
+    <BaseLayout title="Oferta no encontrada" containerSize="narrow">
+      <section aria-labelledby="edit-not-found" class="surface-card p-6 sm:p-8">
+        <span class="badge badge-warning">Error 404</span>
+        <h1
+          id="edit-not-found"
+          class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl"
+        >
+          Oferta no encontrada
+        </h1>
+        <p class="mt-2 text-ink-secondary">
+          La oferta que intentas editar no existe o ya no está disponible.
+        </p>
+        <a href="/ofertas" class="btn btn-primary mt-6">
+          Ver todas las ofertas
+        </a>
+      </section>
+    </BaseLayout>
+  )
+}
+
+{
+  view === 'forbidden' && offer && (
+    <BaseLayout title="Sin permiso" containerSize="narrow">
+      <Alert
+        variant="danger"
+        title="No tienes permiso para editar esta oferta"
+        message="Solo el responsable de la oferta puede modificarla."
+      />
+      <a href={`/ofertas/${offer.id}`} class="btn btn-secondary mt-4">
+        Volver al detalle
+      </a>
+    </BaseLayout>
+  )
+}
+
+{
+  view === 'withdrawn' && offer && (
+    <BaseLayout title="Oferta retirada" containerSize="narrow">
+      <Alert
+        variant="warning"
+        title="No se puede editar una oferta retirada"
+        message="Esta oferta fue retirada y ya no admite cambios."
+      />
+      <a href={`/ofertas/${offer.id}`} class="btn btn-secondary mt-4">
+        Volver al detalle
+      </a>
+    </BaseLayout>
+  )
+}
+
+{
+  view === 'form' && offer && (
+    <BaseLayout title={`Editar ${offer.title}`} containerSize="narrow">
+      <header class="mb-6">
+        <a
+          href={`/ofertas/${offer.id}`}
+          class="text-sm font-semibold text-brand-700 hover:underline"
+        >
+          ← Volver al detalle
+        </a>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+          Editar oferta
+        </h1>
+        <p class="mt-1 text-ink-secondary">
+          Actualiza los datos y guarda los cambios.
+        </p>
+      </header>
+
+      <OfferForm
+        client:load
+        mode="edit"
+        offerId={offer.id}
+        initialValues={offerToFormValues(offer)}
+      />
+    </BaseLayout>
+  )
+}

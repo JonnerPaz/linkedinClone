@@ -239,9 +239,9 @@ describe('Endpoint /api/session', () => {
         await expect(response.json()).resolves.toEqual({
           error: {
             code: 'VALIDATION_ERROR',
-            message: 'Revisá los campos marcados.',
+            message: 'Revisa los campos marcados.',
             fieldErrors: {
-              userId: 'Seleccioná un usuario válido.',
+              userId: 'Selecciona un usuario válido.',
             },
           },
         });
@@ -261,9 +261,9 @@ describe('Endpoint /api/session', () => {
       await expect(response.json()).resolves.toEqual({
         error: {
           code: 'VALIDATION_ERROR',
-          message: 'Revisá los campos marcados.',
+          message: 'Revisa los campos marcados.',
           fieldErrors: {
-            userId: 'Seleccioná un usuario válido.',
+            userId: 'Selecciona un usuario válido.',
           },
         },
       });
