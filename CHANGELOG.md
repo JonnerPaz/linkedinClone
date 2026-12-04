@@ -1,3 +1,9 @@
+# [1.7.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.6.0...v1.7.0) (2026-12-04)
+
+### Features
+
+* **offers:** add offer detail, create and edit pages ([bed4010](https://github.com/JonnerPaz/linkedinClone/commit/bed40103e2b3354861a4f21295ce770527556139))
+
 # [1.6.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.5.0...v1.6.0) (2026-12-02)
 
 ### Features
