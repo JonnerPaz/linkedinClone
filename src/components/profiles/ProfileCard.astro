@@ -1,0 +1,70 @@
+---
+import type { UserProfile } from '../../lib/types';
+import ProfileAvatar from './ProfileAvatar.astro';
+
+export interface Props {
+  user: Pick<
+    UserProfile,
+    'id' | 'name' | 'headline' | 'photoUrl' | 'location' | 'skills'
+  >;
+  isActiveUser?: boolean;
+  maxSkills?: number;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const {
+  user,
+  isActiveUser = false,
+  maxSkills = 3,
+  headingLevel = 'h2',
+} = Astro.props;
+
+const HeadingTag = headingLevel;
+const safeMax = Math.max(0, Math.trunc(maxSkills));
+const visibleSkills = user.skills.slice(0, safeMax);
+const hiddenCount = Math.max(0, user.skills.length - visibleSkills.length);
+---
+
+<article
+  class="surface-card transition-colors focus-within:border-brand-600 hover:border-brand-600"
+>
+  <a
+    href={`/perfiles/${user.id}`}
+    class="flex gap-4 rounded-[inherit] p-4 sm:p-5"
+  >
+    <ProfileAvatar name={user.name} photoUrl={user.photoUrl} size="md" />
+
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <HeadingTag class="truncate text-base font-semibold text-ink-primary">
+          {user.name}
+        </HeadingTag>
+        {isActiveUser && <span class="badge badge-brand">Tu perfil</span>}
+      </div>
+
+      <p class="mt-0.5 text-sm text-ink-secondary">{user.headline}</p>
+
+      {
+        user.location && (
+          <p class="mt-1 text-xs text-ink-muted">{user.location}</p>
+        )
+      }
+
+      {
+        visibleSkills.length > 0 && (
+          <ul
+            aria-label={`Habilidades destacadas de ${user.name}`}
+            class="mt-3 flex flex-wrap gap-1.5"
+          >
+            {visibleSkills.map((skill) => (
+              <li class="badge badge-neutral">{skill}</li>
+            ))}
+            {hiddenCount > 0 && (
+              <li class="badge badge-neutral">+{hiddenCount}</li>
+            )}
+          </ul>
+        )
+      }
+    </div>
+  </a>
+</article>
