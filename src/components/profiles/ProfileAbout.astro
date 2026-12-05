@@ -1,0 +1,24 @@
+---
+import ProfileSection from './ProfileSection.astro';
+
+export interface Props {
+  about: string;
+  isOwner?: boolean;
+}
+
+const { about, isOwner = false } = Astro.props;
+const text = about.trim();
+---
+
+<ProfileSection
+  id="presentacion"
+  title="Presentación"
+  isEmpty={text === ''}
+  isOwner={isOwner}
+  emptyMessage="Esta persona todavía no escribió una presentación."
+  ownerEmptyMessage="Contá quién sos y qué buscás profesionalmente."
+>
+  <p class="max-w-prose leading-relaxed whitespace-pre-line text-ink-primary">
+    {text}
+  </p>
+</ProfileSection>
