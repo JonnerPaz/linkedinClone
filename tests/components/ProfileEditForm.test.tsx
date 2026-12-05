@@ -299,4 +299,26 @@ describe('ProfileEditForm', () => {
       document.getElementById('perfil-experience-1-startDate-error')
     ).not.toBeNull();
   });
+
+  it('permite editar la formación y envía los años como números', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: profile }));
+    render(<ProfileEditForm profile={profile} />);
+
+    fireEvent.input(screen.getByLabelText(/Año de fin/), {
+      target: { value: '' },
+    });
+    fireEvent.input(screen.getByLabelText(/Institución/), {
+      target: { value: 'UNLP' },
+    });
+    submit();
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.education[0]).toMatchObject({
+      id: 'edu-1',
+      institution: 'UNLP',
+      startYear: 2016,
+      endYear: null,
+    });
+  });
 });
