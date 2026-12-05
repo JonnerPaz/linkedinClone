@@ -1,0 +1,50 @@
+---
+import type { Experience } from '../../lib/types';
+import { formatExperiencePeriod } from './format';
+import ProfileSection from './ProfileSection.astro';
+
+export interface Props {
+  experience: Experience[];
+  isOwner?: boolean;
+}
+
+const { experience, isOwner = false } = Astro.props;
+
+// Más reciente primero: sin fecha de fin (actual) y luego por inicio descendente.
+const items = [...experience].sort((a, b) => {
+  if ((a.endDate === null) !== (b.endDate === null)) {
+    return a.endDate === null ? -1 : 1;
+  }
+  return b.startDate.localeCompare(a.startDate);
+});
+---
+
+<ProfileSection
+  id="experiencia"
+  title="Experiencia"
+  isEmpty={items.length === 0}
+  isOwner={isOwner}
+  emptyMessage="Esta persona todavía no cargó experiencia laboral."
+  ownerEmptyMessage="Sumá tus puestos y proyectos para que te conozcan mejor."
+>
+  <ol class="space-y-6">
+    {
+      items.map((item) => (
+        <li class="border-l-2 border-border-subtle pl-4">
+          <h3 class="font-semibold text-ink-primary">{item.role}</h3>
+          <p class="text-sm text-ink-secondary">{item.company}</p>
+          <p class="mt-0.5 text-xs text-ink-muted">
+            <time datetime={item.startDate}>
+              {formatExperiencePeriod(item.startDate, item.endDate)}
+            </time>
+          </p>
+          {item.description && (
+            <p class="mt-2 text-sm leading-relaxed whitespace-pre-line text-ink-primary">
+              {item.description}
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</ProfileSection>

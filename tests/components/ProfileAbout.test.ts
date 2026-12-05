@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import ProfileAbout from '../../../src/components/profiles/ProfileAbout.astro';
+import ProfileAbout from '../../src/components/profiles/ProfileAbout.astro';
 
 describe('ProfileAbout.astro', () => {
   it('muestra el texto de presentación conservando saltos de línea', async () => {

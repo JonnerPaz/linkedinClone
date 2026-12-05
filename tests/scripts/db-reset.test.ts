@@ -6,12 +6,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const SEED_SOURCE = path.resolve(process.cwd(), 'data/seed.json');
 const SCRIPT_PATH = path.resolve(process.cwd(), 'scripts/db-reset.ts');
-const TSX_BIN = path.resolve(
-  process.cwd(),
-  process.platform === 'win32'
-    ? 'node_modules/.bin/tsx.cmd'
-    : 'node_modules/.bin/tsx'
-);
+// Se ejecuta el CLI de tsx con el propio node: en Windows, execFileSync no
+// puede lanzar archivos .cmd directamente (error EINVAL).
+const TSX_CLI = path.resolve(process.cwd(), 'node_modules/tsx/dist/cli.mjs');
 
 describe('scripts/db-reset.ts (JSON)', () => {
   let tempDir: string;
@@ -34,8 +31,8 @@ describe('scripts/db-reset.ts (JSON)', () => {
     );
 
     const output = execFileSync(
-      TSX_BIN,
-      [SCRIPT_PATH, '--store', 'json', '--data-dir', tempDir],
+      process.execPath,
+      [TSX_CLI, SCRIPT_PATH, '--store', 'json', '--data-dir', tempDir],
       { encoding: 'utf-8' }
     );
 
