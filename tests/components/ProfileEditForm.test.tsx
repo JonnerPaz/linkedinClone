@@ -321,4 +321,84 @@ describe('ProfileEditForm', () => {
       endYear: null,
     });
   });
+
+  it('lleva el foco al primer campo inválido y cuenta los errores', async () => {
+    render(<ProfileEditForm profile={profile} />);
+
+    type(/Titular profesional/, '');
+    type(/Nombre completo/, 'A');
+    submit();
+
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe('perfil-name');
+    });
+    expect(screen.getByText(/2 campos con errores/)).toBeTruthy();
+  });
+
+  it('prioriza el orden visual: experiencia antes que habilidades', async () => {
+    render(<ProfileEditForm profile={profile} />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Agregar experiencia' })
+    );
+    submit();
+
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe('perfil-experience-1-role');
+    });
+  });
+
+  it('enfoca el campo que el servidor marcó con error (422)', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Revisá los campos marcados.',
+            fieldErrors: { location: 'Ubicación rechazada.' },
+          },
+        },
+        422
+      )
+    );
+    render(<ProfileEditForm profile={profile} />);
+
+    submit();
+
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe('perfil-location');
+    });
+  });
+
+  it('enfoca el mensaje cuando el error no pertenece a un campo', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        {
+          error: { code: 'UNAUTHORIZED', message: 'Necesitás iniciar sesión.' },
+        },
+        401
+      )
+    );
+    render(<ProfileEditForm profile={profile} />);
+
+    submit();
+
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute('role')).toBe('alert');
+    });
+    expect(document.activeElement?.textContent).toContain(
+      'Necesitás iniciar sesión.'
+    );
+  });
+
+  it('no mueve el foco tras un guardado exitoso', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: profile }));
+    render(<ProfileEditForm profile={profile} />);
+
+    screen.getByLabelText(/Ubicación/).focus();
+    submit();
+    await screen.findByText('Tu perfil se actualizó correctamente.');
+
+    expect(document.activeElement?.id).toBe('perfil-location');
+  });
 });

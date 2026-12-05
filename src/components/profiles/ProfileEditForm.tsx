@@ -1,12 +1,14 @@
 import type { TargetedEvent } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { updateProfile } from '../../lib/client/profileApi';
 import {
   formValuesToInput,
   profileToFormValues,
   type ProfileFormValues,
 } from '../../lib/client/profileForm';
+import { getErrorTargetId } from '../../lib/client/profileFocus';
 import {
+  getFirstErrorKey,
   omitErrorsFor,
   validateProfileForm,
   type ProfileFormErrors,
@@ -36,6 +38,22 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
   const [errors, setErrors] = useState<ProfileFormErrors>({});
   const [status, setStatus] = useState<FormStatus>('idle');
   const [message, setMessage] = useState<string | null>(null);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const messageRef = useRef<HTMLDivElement>(null);
+
+  // Tras un envío fallido, el foco va al primer campo inválido o, si el error
+  // es general, al mensaje. Corre después del render para que los campos
+  // ya estén habilitados otra vez.
+  useEffect(() => {
+    if (focusRequest === 0) {
+      return;
+    }
+
+    const key = getFirstErrorKey(errors);
+    const targetId = key ? getErrorTargetId(key, FIELD_ID_PREFIX) : null;
+    const target = targetId ? document.getElementById(targetId) : null;
+    (target ?? messageRef.current)?.focus();
+  }, [focusRequest]);
 
   const isSubmitting = status === 'submitting';
   const fieldId = (key: string) => `${FIELD_ID_PREFIX}-${key}`;
@@ -63,7 +81,11 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
     if (hasFieldErrors(found)) {
       setErrors(found);
       setStatus('error');
-      setMessage('Revisá los campos marcados antes de guardar.');
+      const count = Object.keys(found).length;
+      setMessage(
+        `Revisá los campos marcados antes de guardar (${count} ${count === 1 ? 'campo con error' : 'campos con errores'}).`
+      );
+      setFocusRequest((current) => current + 1);
       return;
     }
 
@@ -84,6 +106,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
     setErrors(result.fieldErrors);
     setStatus('error');
     setMessage(result.message);
+    setFocusRequest((current) => current + 1);
   }
 
   return (
@@ -230,6 +253,8 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
       <div aria-live="polite" class="min-h-0">
         {message && (
           <div
+            ref={messageRef}
+            tabIndex={-1}
             role={status === 'error' ? 'alert' : 'status'}
             class={
               status === 'error'
