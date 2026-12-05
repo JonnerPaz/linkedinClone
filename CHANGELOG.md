@@ -1,3 +1,16 @@
+# [1.9.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.8.0...v1.9.0) (2026-12-05)
+
+### Features
+
+* **profiles:** add client-side profile validation ([97e735e](https://github.com/JonnerPaz/linkedinClone/commit/97e735e7c3250164c1c5fb8b41c628305a59ae6b))
+* **profiles:** add profile avatar component ([86784cb](https://github.com/JonnerPaz/linkedinClone/commit/86784cb8856846b30137cd6f8327c0e456242620))
+* **profiles:** add profile card component ([58de37e](https://github.com/JonnerPaz/linkedinClone/commit/58de37e2e9bca4628194798069245ffa30b76a87))
+* **profiles:** add profile form value mappers. ([24ca683](https://github.com/JonnerPaz/linkedinClone/commit/24ca6835487dcbbe8aee748b9e3d594d5ddb72a4))
+* **profiles:** add profile formatting helpers ([d8ddec4](https://github.com/JonnerPaz/linkedinClone/commit/d8ddec495e145f08ac723b683815b2c4584ce0a1))
+* **profiles:** add profile header component ([eecc00d](https://github.com/JonnerPaz/linkedinClone/commit/eecc00d42d771b8670d65273e22f0f25092c7fb5))
+* **profiles:** add profile section wrapper component ([9742e42](https://github.com/JonnerPaz/linkedinClone/commit/9742e4259a14a6cca5d629a0b2b7b49c1ee92ef4))
+* **profiles:** add profiles index page ([f424024](https://github.com/JonnerPaz/linkedinClone/commit/f42402419e07d8f1400aeb396d21dff6cccb761f))
+
 # [1.8.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.7.0...v1.8.0) (2026-12-05)
 
 ### Features
