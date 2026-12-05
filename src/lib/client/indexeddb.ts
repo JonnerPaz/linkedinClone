@@ -16,10 +16,7 @@ export interface StoredAttachment {
 }
 
 export type AttachmentErrorCode =
-  | 'UNAVAILABLE'
-  | 'NOT_FOUND'
-  | 'QUOTA_EXCEEDED'
-  | 'FAILED';
+  'UNAVAILABLE' | 'NOT_FOUND' | 'QUOTA_EXCEEDED' | 'FAILED';
 
 export class AttachmentStorageError extends Error {
   constructor(
@@ -145,10 +142,7 @@ export function createAttachmentStore(
     }
 
     const opening = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = factory.open(
-        ATTACHMENTS_DB_NAME,
-        ATTACHMENTS_DB_VERSION
-      );
+      const request = factory.open(ATTACHMENTS_DB_NAME, ATTACHMENTS_DB_VERSION);
 
       request.onupgradeneeded = () => {
         const db = request.result;
