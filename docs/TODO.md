@@ -306,18 +306,21 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 > **Responsable:** Integrante 1 (coordina) o quien el equipo asigne. No bloquea
 > el merge de features; sí es parte de la entrega final.
 
-- [ ] Configurar `happy-dom`, `@testing-library/preact`, `fake-indexeddb` y
+- [x] Configurar `happy-dom`, `@testing-library/preact`, `fake-indexeddb` y
       Astro Container API.
 - [ ] Escribir una suite de contrato compartida para `Repository` y correrla
-      contra JSON y SQLite.
+      contra JSON y SQLite. (JSON listo en `tests/repository/json.test.ts`;
+      falta SQLite opcional).
 - [ ] Escribir tests de paridad JSON/SQLite con el mismo seed.
-- [ ] Escribir tests de `db:reset` y de la migración JSON → SQLite.
-- [ ] Escribir tests de sesión, middleware y `/api/session`.
+- [ ] Escribir tests de `db:reset` y de la migración JSON → SQLite. (`db:reset`
+      JSON listo en `tests/scripts/db-reset.test.ts`; falta migración SQLite
+      opcional).
+- [x] Escribir tests de sesión, middleware y `/api/session`.
 - [ ] Escribir tests de perfiles (validadores, API, isla, SSR).
-- [ ] Escribir tests de ofertas (filtros, API, formularios, SSR).
-- [ ] Escribir tests de postulaciones (IndexedDB, `fileValidation`, API, islas,
+- [x] Escribir tests de ofertas (filtros, API, formularios, SSR).
+- [x] Escribir tests de postulaciones (IndexedDB, `fileValidation`, API, islas,
       SSR).
-- [ ] Escribir tests de componentes comunes y layout.
+- [x] Escribir tests de componentes comunes y layout.
 - [ ] Medir cobertura y cerrar huecos de los flujos principales.
 - [ ] Confirmar `pnpm test` y CI en verde.
 
