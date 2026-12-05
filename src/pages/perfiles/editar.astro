@@ -1,0 +1,76 @@
+---
+import Alert from '../../components/Alert.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import ProfileEditForm from '../../components/profiles/ProfileEditForm';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRepository } from '../../lib/server';
+import type { UserProfile } from '../../lib/types';
+
+export const prerender = false;
+
+const activeUser = Astro.locals.user ?? null;
+
+let profile: UserProfile | null = null;
+let loadFailed = false;
+
+if (activeUser) {
+  try {
+    profile = await getRepository().getUser(activeUser.id);
+  } catch {
+    loadFailed = true;
+  }
+}
+
+if (!activeUser) {
+  Astro.response.status = 401;
+} else if (loadFailed) {
+  Astro.response.status = 500;
+} else if (!profile) {
+  Astro.response.status = 404;
+}
+---
+
+<BaseLayout
+  title="Editar mi perfil"
+  description="Actualizá tu información profesional, experiencia, formación y habilidades."
+  containerSize="narrow"
+>
+  {
+    !activeUser ? (
+      <EmptyState
+        title="Necesitás iniciar sesión"
+        description="Elegí un usuario demo en el selector de sesión del encabezado para editar su perfil."
+        actionLabel="Ver perfiles"
+        actionHref="/perfiles"
+        actionVariant="secondary"
+      />
+    ) : loadFailed ? (
+      <Alert
+        variant="danger"
+        title="No se pudo cargar tu perfil"
+        message="Ocurrió un error en el servidor. Intentá recargar la página en unos instantes."
+      />
+    ) : !profile ? (
+      <EmptyState
+        title="Tu perfil no existe"
+        description="No encontramos el perfil de la sesión activa. Elegí otro usuario demo."
+        actionLabel="Ver perfiles"
+        actionHref="/perfiles"
+        actionVariant="secondary"
+      />
+    ) : (
+      <>
+        <header class="mb-6">
+          <h1 class="text-2xl font-bold tracking-tight text-ink-primary">
+            Editar mi perfil
+          </h1>
+          <p class="mt-1 text-sm text-ink-secondary">
+            Los campos marcados con * son obligatorios. Tus cambios se ven de
+            inmediato en tu perfil público.
+          </p>
+        </header>
+        <ProfileEditForm client:load profile={profile} />
+      </>
+    )
+  }
+</BaseLayout>
