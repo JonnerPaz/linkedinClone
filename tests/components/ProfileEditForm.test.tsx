@@ -264,4 +264,39 @@ describe('ProfileEditForm', () => {
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.skills).toEqual(['Astro', 'Tailwind CSS']);
   });
+
+  it('permite editar la experiencia y la envía al guardar', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: profile }));
+    render(<ProfileEditForm profile={profile} />);
+
+    fireEvent.input(screen.getByLabelText(/Puesto/), {
+      target: { value: 'Tech Lead' },
+    });
+    submit();
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.experience[0]).toMatchObject({
+      id: 'exp-1',
+      role: 'Tech Lead',
+      endDate: null,
+    });
+  });
+
+  it('valida las filas de experiencia nuevas antes de enviar', () => {
+    render(<ProfileEditForm profile={profile} />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Agregar experiencia' })
+    );
+    submit();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      document.getElementById('perfil-experience-1-role-error')
+    ).not.toBeNull();
+    expect(
+      document.getElementById('perfil-experience-1-startDate-error')
+    ).not.toBeNull();
+  });
 });

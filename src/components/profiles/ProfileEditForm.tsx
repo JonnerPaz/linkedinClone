@@ -13,6 +13,7 @@ import {
 } from '../../lib/client/profileValidation';
 import { hasFieldErrors } from '../../lib/shared/validation';
 import type { UserProfile } from '../../lib/types';
+import { ExperienceEditor } from './ExperienceEditor';
 import { FormField } from './FormField';
 import { SkillsEditor } from './SkillsEditor';
 
@@ -158,6 +159,28 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
           multiline
           rows={6}
           maxLength={2000}
+        />
+      </fieldset>
+
+      <fieldset
+        class="surface-card space-y-4 p-6 sm:p-8"
+        disabled={isSubmitting}
+      >
+        <legend class="px-1 text-lg font-semibold text-ink-primary">
+          Experiencia
+        </legend>
+
+        <ExperienceEditor
+          rows={values.experience}
+          errors={errors}
+          idPrefix={FIELD_ID_PREFIX}
+          onChange={(experience) => {
+            touch();
+            setValues((current) => ({ ...current, experience }));
+          }}
+          onClearError={(key) =>
+            setErrors((current) => omitErrorsFor(current, key))
+          }
         />
       </fieldset>
 
