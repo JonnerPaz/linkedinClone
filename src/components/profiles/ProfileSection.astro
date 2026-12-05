@@ -1,0 +1,50 @@
+---
+export interface Props {
+  id: string;
+  title: string;
+  isEmpty?: boolean;
+  emptyMessage?: string;
+  isOwner?: boolean;
+  ownerEmptyMessage?: string;
+}
+
+const {
+  id,
+  title,
+  isEmpty = false,
+  emptyMessage = 'Todavía no hay información en esta sección.',
+  isOwner = false,
+  ownerEmptyMessage,
+} = Astro.props;
+
+const headingId = `${id}-titulo`;
+const message = isOwner && ownerEmptyMessage ? ownerEmptyMessage : emptyMessage;
+---
+
+<section id={id} aria-labelledby={headingId} class="surface-card p-6 sm:p-8">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 id={headingId} class="text-lg font-semibold text-ink-primary">
+      {title}
+    </h2>
+    {
+      isOwner && isEmpty && (
+        <a
+          href="/perfiles/editar"
+          class="text-sm font-semibold text-brand-700 hover:underline"
+        >
+          Completar
+        </a>
+      )
+    }
+  </div>
+
+  {
+    isEmpty ? (
+      <p class="mt-3 text-sm text-ink-muted">{message}</p>
+    ) : (
+      <div class="mt-4">
+        <slot />
+      </div>
+    )
+  }
+</section>
