@@ -1,0 +1,76 @@
+---
+import Alert from '../../components/Alert.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import ProfileCard from '../../components/profiles/ProfileCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRepository } from '../../lib/server';
+import type { UserProfile } from '../../lib/types';
+
+export const prerender = false;
+
+const activeUser = Astro.locals.user ?? null;
+
+let users: UserProfile[] = [];
+let loadFailed = false;
+
+try {
+  users = await getRepository().listUsers();
+} catch {
+  loadFailed = true;
+  Astro.response.status = 500;
+}
+---
+
+<BaseLayout
+  title="Perfiles profesionales"
+  description="Explorá los perfiles profesionales de la comunidad."
+>
+  <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink-primary">
+        Perfiles profesionales
+      </h1>
+      <p class="mt-1 text-sm text-ink-secondary">
+        {
+          loadFailed
+            ? 'No pudimos cargar los perfiles.'
+            : `${users.length} ${users.length === 1 ? 'perfil disponible' : 'perfiles disponibles'}`
+        }
+      </p>
+    </div>
+
+    {
+      activeUser && (
+        <a href="/perfiles/editar" class="btn btn-secondary">
+          Editar mi perfil
+        </a>
+      )
+    }
+  </header>
+
+  {
+    loadFailed ? (
+      <Alert
+        variant="danger"
+        title="No se pudieron cargar los perfiles"
+        message="Ocurrió un error en el servidor. Intentá recargar la página en unos instantes."
+      />
+    ) : users.length === 0 ? (
+      <EmptyState
+        title="Todavía no hay perfiles"
+        description="Cuando haya perfiles cargados, los vas a ver acá."
+      />
+    ) : (
+      <ul class="grid gap-4 md:grid-cols-2">
+        {users.map((user) => (
+          <li>
+            <ProfileCard
+              user={user}
+              isActiveUser={user.id === activeUser?.id}
+            />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>
