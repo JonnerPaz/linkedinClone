@@ -1,0 +1,99 @@
+---
+import Alert from '../components/Alert.astro';
+import EmptyState from '../components/EmptyState.astro';
+import ApplicationCard from '../components/applications/ApplicationCard.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getRepository } from '../lib/server';
+import type { ApplicationWithOffer } from '../lib/types';
+
+const activeUser = Astro.locals.user ?? null;
+
+let applications: ApplicationWithOffer[] = [];
+let loadError = false;
+
+if (activeUser) {
+  try {
+    applications = await getRepository().listApplicationsByUser(activeUser.id);
+  } catch {
+    loadError = true;
+    Astro.response.status = 500;
+  }
+}
+
+// La confirmación solo se muestra si la postulación es del usuario activo.
+const sentId = Astro.url.searchParams.get('enviada');
+const justSent = sentId
+  ? (applications.find((application) => application.id === sentId) ?? null)
+  : null;
+
+const total = applications.length;
+const totalLabel = `${total} ${total === 1 ? 'postulación' : 'postulaciones'}`;
+---
+
+<BaseLayout title="Mis postulaciones">
+  <header class="mb-6">
+    <p class="text-sm font-semibold text-brand-700">Candidaturas</p>
+    <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+      Mis postulaciones
+    </h1>
+    <p class="mt-1 max-w-2xl text-ink-secondary">
+      Consulta las candidaturas que enviaste y abre el archivo que adjuntaste.
+    </p>
+  </header>
+
+  {
+    justSent && (
+      <Alert
+        variant="success"
+        title="Postulación enviada"
+        message={`Tu candidatura a «${justSent.offer.title}» fue registrada correctamente.`}
+        class="mb-6"
+      />
+    )
+  }
+
+  {
+    !activeUser ? (
+      <EmptyState
+        title="Inicia sesión para ver tus postulaciones"
+        description="Elige uno de los usuarios demo en el encabezado para consultar sus candidaturas."
+        actionLabel="Elegir usuario demo"
+        actionHref="/?auth=required"
+      />
+    ) : loadError ? (
+      <div>
+        <Alert
+          variant="danger"
+          title="No pudimos cargar tus postulaciones"
+          message="Ocurrió un error inesperado. Intenta nuevamente en unos segundos."
+        />
+        <a href="/postulaciones" class="btn btn-secondary mt-4">
+          Reintentar
+        </a>
+      </div>
+    ) : total === 0 ? (
+      <EmptyState
+        title="Todavía no tienes postulaciones"
+        description="Explora las ofertas activas y envía tu primera candidatura."
+        actionLabel="Explorar ofertas"
+        actionHref="/ofertas"
+      />
+    ) : (
+      <section aria-labelledby="applications-heading">
+        <h2 id="applications-heading" class="mb-3 text-sm text-ink-secondary">
+          {totalLabel}
+        </h2>
+        <ul class="space-y-4" aria-label="Listado de postulaciones">
+          {applications.map((application) => (
+            <li>
+              <ApplicationCard
+                application={application}
+                highlighted={justSent?.id === application.id}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>

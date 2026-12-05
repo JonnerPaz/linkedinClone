@@ -1,3 +1,19 @@
+# [1.8.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.7.0...v1.8.0) (2026-12-05)
+
+### Features
+
+* **api:** add applications list and create endpoint ([a3d88fc](https://github.com/JonnerPaz/linkedinClone/commit/a3d88fcca672fef0d9f6fc314807dfb43d33b52b))
+* **applications:** add accessible FilePicker island ([1e504e5](https://github.com/JonnerPaz/linkedinClone/commit/1e504e5afa147b357b2e815ce4a68e8d75a00893))
+* **applications:** add application card with attachment opener ([a75f019](https://github.com/JonnerPaz/linkedinClone/commit/a75f01938f064f67f6dd6e9fafdbc0cb3976075d))
+* **applications:** add ApplyForm island with attachment handling ([57c6560](https://github.com/JonnerPaz/linkedinClone/commit/57c6560dc7fd9f9c2524ec4821414fc8696c30d2))
+* **applications:** add AttachmentOpener island with missing-file handling ([d427dda](https://github.com/JonnerPaz/linkedinClone/commit/d427dda7195709a9ac284dec77b0b78b47e0e020))
+* **applications:** add client application form validation helpers ([5094f55](https://github.com/JonnerPaz/linkedinClone/commit/5094f55ccb28490326537053297a1cb4bf22bc7a))
+* **applications:** add client helper to submit applications ([a3c612f](https://github.com/JonnerPaz/linkedinClone/commit/a3c612f42d8bb85db1886f2a5fcc7b352fe45d53))
+* **applications:** add SSR my applications page ([53d41dc](https://github.com/JonnerPaz/linkedinClone/commit/53d41dcc5210dd35066efeffdb50f23a22f75dda))
+* **attachments:** add client file validation and formatting helpers ([0d22580](https://github.com/JonnerPaz/linkedinClone/commit/0d225801002e7bbf56a74e44237f8bf067a20529))
+* **attachments:** add IndexedDB attachment store ([12c990e](https://github.com/JonnerPaz/linkedinClone/commit/12c990e0c5542cb4f0f27c3fa5bd404a3d43d1fe))
+* **offers:** integrate ApplyForm into offer detail page ([13ef5df](https://github.com/JonnerPaz/linkedinClone/commit/13ef5dff47191a51ca0a28122de83cab9d80b66f))
+
 # [1.7.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.6.0...v1.7.0) (2026-12-04)
 
 ### Features
