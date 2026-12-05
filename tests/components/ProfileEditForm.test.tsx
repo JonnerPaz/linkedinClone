@@ -249,4 +249,19 @@ describe('ProfileEditForm', () => {
       screen.queryByText('Tu perfil se actualizó correctamente.')
     ).toBeNull();
   });
+
+  it('permite agregar habilidades y las envía al guardar', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: profile }));
+    render(<ProfileEditForm profile={profile} />);
+
+    fireEvent.input(screen.getByLabelText('Agregar habilidad'), {
+      target: { value: 'Tailwind CSS' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar' }));
+    submit();
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.skills).toEqual(['Astro', 'Tailwind CSS']);
+  });
 });

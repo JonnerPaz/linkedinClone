@@ -14,6 +14,7 @@ import {
 import { hasFieldErrors } from '../../lib/shared/validation';
 import type { UserProfile } from '../../lib/types';
 import { FormField } from './FormField';
+import { SkillsEditor } from './SkillsEditor';
 
 export const FIELD_ID_PREFIX = 'perfil';
 
@@ -157,6 +158,26 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
           multiline
           rows={6}
           maxLength={2000}
+        />
+      </fieldset>
+
+      <fieldset
+        class="surface-card space-y-4 p-6 sm:p-8"
+        disabled={isSubmitting}
+      >
+        <legend class="px-1 text-lg font-semibold text-ink-primary">
+          Habilidades
+        </legend>
+
+        <SkillsEditor
+          skills={values.skills}
+          errors={errors}
+          idPrefix={FIELD_ID_PREFIX}
+          onChange={(skills) => {
+            touch();
+            setValues((current) => ({ ...current, skills }));
+            setErrors((current) => omitErrorsFor(current, 'skills'));
+          }}
         />
       </fieldset>
 
