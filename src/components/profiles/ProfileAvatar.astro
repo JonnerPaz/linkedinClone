@@ -1,0 +1,54 @@
+---
+import { getInitials } from './format';
+
+export interface Props {
+  name: string;
+  photoUrl?: string | null;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const {
+  name,
+  photoUrl = null,
+  size = 'md',
+  class: className = '',
+} = Astro.props;
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  sm: 'h-10 w-10 text-sm',
+  md: 'h-14 w-14 text-lg',
+  lg: 'h-28 w-28 text-3xl sm:h-32 sm:w-32',
+};
+
+const resolvedSize = Object.hasOwn(sizeClasses, size) ? size : 'md';
+const hasPhoto = typeof photoUrl === 'string' && photoUrl.trim() !== '';
+---
+
+{
+  hasPhoto ? (
+    <img
+      src={photoUrl}
+      alt={`Foto de perfil de ${name}`}
+      loading="lazy"
+      decoding="async"
+      class:list={[
+        'shrink-0 rounded-full border border-border-subtle bg-surface-muted object-cover',
+        sizeClasses[resolvedSize],
+        className,
+      ]}
+    />
+  ) : (
+    <span
+      role="img"
+      aria-label={`Avatar de ${name}`}
+      class:list={[
+        'inline-flex shrink-0 items-center justify-center rounded-full border border-border-subtle bg-brand-50 font-bold text-brand-700 select-none',
+        sizeClasses[resolvedSize],
+        className,
+      ]}
+    >
+      {getInitials(name)}
+    </span>
+  )
+}
