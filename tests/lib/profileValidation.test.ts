@@ -112,6 +112,29 @@ describe('profileValidation', () => {
     ).toBe('education.2.degree');
   });
 
+  it('getFirstErrorKey sigue el orden visual de los campos dentro de una fila', () => {
+    expect(
+      getFirstErrorKey({
+        'experience.0.startDate': 'x',
+        'experience.0.company': 'x',
+        'experience.0.role': 'x',
+      })
+    ).toBe('experience.0.role');
+    expect(
+      getFirstErrorKey({
+        'experience.0.endDate': 'x',
+        'experience.0.startDate': 'x',
+      })
+    ).toBe('experience.0.startDate');
+    expect(
+      getFirstErrorKey({
+        'education.1.degree': 'x',
+        'education.1.institution': 'x',
+        'education.1.endYear': 'x',
+      })
+    ).toBe('education.1.institution');
+  });
+
   it('fieldDomId reemplaza los puntos por guiones', () => {
     expect(fieldDomId('perfil', 'experience.0.role')).toBe(
       'perfil-experience-0-role'
