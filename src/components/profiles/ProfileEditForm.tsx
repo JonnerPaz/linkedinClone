@@ -183,6 +183,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
           multiline
           rows={6}
           maxLength={2000}
+          showCounter
         />
       </fieldset>
 

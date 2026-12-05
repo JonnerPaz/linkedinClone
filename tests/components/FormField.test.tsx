@@ -106,4 +106,52 @@ describe('FormField', () => {
     expect(input.disabled).toBe(true);
     expect(input.maxLength).toBe(200);
   });
+
+  it('muestra un contador de caracteres vinculado al campo', () => {
+    render(
+      <FormField
+        id="about"
+        label="Acerca"
+        value="Hola"
+        onInput={() => {}}
+        multiline
+        maxLength={10}
+        showCounter
+      />
+    );
+
+    expect(document.getElementById('about-counter')?.textContent).toBe(
+      '4 / 10 caracteres'
+    );
+    expect(
+      screen.getByLabelText('Acerca').getAttribute('aria-describedby')
+    ).toBe('about-counter');
+  });
+
+  it('resalta el contador al llegar al límite y no lo muestra sin maxLength', () => {
+    const { rerender } = render(
+      <FormField
+        id="about"
+        label="Acerca"
+        value="1234567890"
+        onInput={() => {}}
+        maxLength={10}
+        showCounter
+      />
+    );
+    expect(document.getElementById('about-counter')?.className).toContain(
+      'text-danger-700'
+    );
+
+    rerender(
+      <FormField
+        id="about"
+        label="Acerca"
+        value="1234"
+        onInput={() => {}}
+        showCounter
+      />
+    );
+    expect(document.getElementById('about-counter')).toBeNull();
+  });
 });

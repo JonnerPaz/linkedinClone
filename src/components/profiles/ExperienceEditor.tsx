@@ -173,6 +173,7 @@ export function ExperienceEditor({
             multiline
             rows={3}
             maxLength={500}
+            showCounter
           />
 
           <div>

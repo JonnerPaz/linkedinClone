@@ -10,6 +10,7 @@ export interface FormFieldProps {
   rows?: number;
   required?: boolean;
   maxLength?: number;
+  showCounter?: boolean;
   autoComplete?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -29,6 +30,7 @@ export function FormField({
   rows = 4,
   required = false,
   maxLength,
+  showCounter = false,
   autoComplete,
   placeholder,
   disabled = false,
@@ -37,9 +39,15 @@ export function FormField({
 }: FormFieldProps) {
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const counterId = `${id}-counter`;
+  const hasCounter = showCounter && maxLength !== undefined;
   const hasError = Boolean(error);
   const describedBy =
-    [hint ? hintId : null, hasError ? errorId : null]
+    [
+      hint ? hintId : null,
+      hasCounter ? counterId : null,
+      hasError ? errorId : null,
+    ]
       .filter(Boolean)
       .join(' ') || undefined;
 
@@ -86,6 +94,19 @@ export function FormField({
       {hint && (
         <p id={hintId} class="mt-1.5 text-xs text-ink-muted">
           {hint}
+        </p>
+      )}
+
+      {hasCounter && (
+        <p
+          id={counterId}
+          class={`mt-1 text-right text-xs ${
+            value.length >= maxLength
+              ? 'font-semibold text-danger-700'
+              : 'text-ink-muted'
+          }`}
+        >
+          {value.length} / {maxLength} caracteres
         </p>
       )}
 

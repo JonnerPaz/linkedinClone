@@ -401,4 +401,16 @@ describe('ProfileEditForm', () => {
 
     expect(document.activeElement?.id).toBe('perfil-location');
   });
+
+  it('muestra el contador de la presentación', () => {
+    render(<ProfileEditForm profile={profile} />);
+
+    expect(document.getElementById('perfil-about-counter')?.textContent).toBe(
+      '4 / 2000 caracteres'
+    );
+    type(/Acerca de vos/, 'Hola mundo');
+    expect(document.getElementById('perfil-about-counter')?.textContent).toBe(
+      '10 / 2000 caracteres'
+    );
+  });
 });
