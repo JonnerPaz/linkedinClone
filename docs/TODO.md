@@ -219,32 +219,32 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 `src/pages/api/applications/*`, `src/components/applications/*`,
 `src/lib/client/indexeddb.ts`, `src/lib/client/fileValidation.ts`.
 
-- [ ] Implementar `src/lib/client/indexeddb.ts` para guardar, recuperar y borrar
+- [x] Implementar `src/lib/client/indexeddb.ts` para guardar, recuperar y borrar
       archivos (`File`/`Blob`) por `attachmentId` en el navegador y abrirlos
       bajo demanda (`URL.createObjectURL`).
-- [ ] Implementar `src/lib/client/fileValidation.ts` para comprobar tipo y
+- [x] Implementar `src/lib/client/fileValidation.ts` para comprobar tipo y
       tamaño permitidos (PDF/DOC/DOCX, máximo 5 MB) y formatear nombre y tamaño
       del archivo.
-- [ ] Crear endpoints BFF `src/pages/api/applications/index.ts` para listar las
+- [x] Crear endpoints BFF `src/pages/api/applications/index.ts` para listar las
       postulaciones del usuario activo y registrar nuevas candidaturas
       (impidiendo duplicados a la misma oferta, auto-postulación y postulación a
       ofertas retiradas).
-- [ ] Crear isla Preact `ApplyForm.tsx` / `FilePicker.tsx` para postularse con
+- [x] Crear isla Preact `ApplyForm.tsx` / `FilePicker.tsx` para postularse con
       mensaje de presentación y archivo adjunto: agregar, cambiar y quitar el
       archivo antes de enviar, mostrando nombre, tamaño y errores por campo.
-- [ ] Crear vista SSR `src/pages/postulaciones.astro` (_Mis postulaciones_)
+- [x] Crear vista SSR `src/pages/postulaciones.astro` (_Mis postulaciones_)
       mostrando candidaturas enviadas, oferta asociada, confirmación de envío y
       estados diferenciados (sin sesión, vacío, error).
-- [ ] Crear componente/isla `AttachmentOpener.tsx` para abrir el archivo adjunto
+- [x] Crear componente/isla `AttachmentOpener.tsx` para abrir el archivo adjunto
       conservado en `IndexedDB` desde _Mis postulaciones_ después de recargar.
-- [ ] Manejar el caso de archivo faltante en IndexedDB con un error claro, sin
+- [x] Manejar el caso de archivo faltante en IndexedDB con un error claro, sin
       romper la página.
-- [ ] Verificar que `/postulaciones` lea el repositorio directamente y no haga
+- [x] Verificar que `/postulaciones` lea el repositorio directamente y no haga
       `fetch` a `/api/*`.
 
 ## Fase 2 — Integración y Checklist de Aceptación (Todo el equipo)
 
-- [ ] Integrar `ApplyForm.tsx` dentro de `src/pages/ofertas/[id].astro`
+- [x] Integrar `ApplyForm.tsx` dentro de `src/pages/ofertas/[id].astro`
       (Integrantes 3 y 4).
 - [ ] Verificar **SSR real** con `curl` abriendo directamente `/perfiles`,
       `/perfiles/[id]`, `/ofertas`, `/ofertas/[id]` y `/postulaciones`,

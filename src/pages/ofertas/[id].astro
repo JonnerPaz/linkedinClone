@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Alert from '../../components/Alert.astro';
+import ApplyForm from '../../components/applications/ApplyForm';
 import ApplyCta from '../../components/offers/ApplyCta.astro';
 import OfferStatusBadge from '../../components/offers/OfferStatusBadge.astro';
 import WithdrawOfferButton from '../../components/offers/WithdrawOfferButton';
@@ -122,7 +123,9 @@ const formatDate = (value: string): string =>
         )}
       </article>
 
-      <ApplyCta offer={offer} user={activeUser} application={application} />
+      <ApplyCta offer={offer} user={activeUser} application={application}>
+        <ApplyForm client:load offerId={offer.id} offerTitle={offer.title} />
+      </ApplyCta>
     </BaseLayout>
   ) : (
     <BaseLayout title="Oferta no encontrada" containerSize="narrow">
