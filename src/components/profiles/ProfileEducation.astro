@@ -1,0 +1,43 @@
+---
+import type { Education } from '../../lib/types';
+import { formatEducationPeriod } from './format';
+import ProfileSection from './ProfileSection.astro';
+
+export interface Props {
+  education: Education[];
+  isOwner?: boolean;
+}
+
+const { education, isOwner = false } = Astro.props;
+
+// En curso primero y luego por año de inicio descendente.
+const items = [...education].sort((a, b) => {
+  if ((a.endYear === null) !== (b.endYear === null)) {
+    return a.endYear === null ? -1 : 1;
+  }
+  return b.startYear - a.startYear;
+});
+---
+
+<ProfileSection
+  id="formacion"
+  title="Formación"
+  isEmpty={items.length === 0}
+  isOwner={isOwner}
+  emptyMessage="Esta persona todavía no cargó su formación."
+  ownerEmptyMessage="Agregá estudios, cursos o certificaciones."
+>
+  <ol class="space-y-5">
+    {
+      items.map((item) => (
+        <li class="border-l-2 border-border-subtle pl-4">
+          <h3 class="font-semibold text-ink-primary">{item.institution}</h3>
+          <p class="text-sm text-ink-secondary">{item.degree}</p>
+          <p class="mt-0.5 text-xs text-ink-muted">
+            {formatEducationPeriod(item.startYear, item.endYear)}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</ProfileSection>
