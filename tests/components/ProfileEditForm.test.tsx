@@ -413,4 +413,18 @@ describe('ProfileEditForm', () => {
       '10 / 2000 caracteres'
     );
   });
+
+  it('actualiza la vista previa de la foto al escribir la URL', () => {
+    render(<ProfileEditForm profile={profile} />);
+
+    expect(
+      screen.getByRole('img', { name: 'Vista previa con tus iniciales' })
+    ).toBeTruthy();
+
+    type(/Foto de perfil/, 'https://example.com/ana.png');
+
+    expect(
+      screen.getByRole('img', { name: /Vista previa de la foto de Ana Torres/ })
+    ).toBeTruthy();
+  });
 });

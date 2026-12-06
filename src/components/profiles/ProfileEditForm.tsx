@@ -18,6 +18,7 @@ import type { UserProfile } from '../../lib/types';
 import { EducationEditor } from './EducationEditor';
 import { ExperienceEditor } from './ExperienceEditor';
 import { FormField } from './FormField';
+import { PhotoPreview } from './PhotoPreview';
 import { SkillsEditor } from './SkillsEditor';
 
 export const FIELD_ID_PREFIX = 'perfil';
@@ -164,6 +165,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
           inputMode="url"
           hint="Una URL http(s) o una ruta local que empiece con /. Dejalo vacío para usar tus iniciales."
         />
+        <PhotoPreview name={values.name} photoUrl={values.photoUrl} />
       </fieldset>
 
       <fieldset
