@@ -1,21 +1,38 @@
 <slot name="footer">
-  <footer class="border-t border-border-subtle bg-surface-card">
+  <footer class="border-t border-border-subtle bg-surface-card/80">
     <div
-      class="app-container flex flex-col gap-3 py-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between"
+      class="app-container-wide flex flex-col gap-4 py-8 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between"
     >
-      <p>
-        Plataforma Profesional y de Empleo · Entorno de demostración con SSR.
-      </p>
+      <div class="flex flex-col gap-1">
+        <span class="font-display text-base font-bold text-ink-primary">
+          ConectaPanas
+        </span>
+        <p>
+          Plataforma Profesional y de Empleo · Entorno de demostración con SSR.
+        </p>
+      </div>
       <nav aria-label="Enlaces de pie de página">
-        <ul class="flex flex-wrap items-center gap-4">
+        <ul class="flex flex-wrap items-center gap-5">
           <li>
-            <a href="/perfiles" class="hover:text-ink-primary"> Perfiles </a>
+            <a href="/app" class="transition-colors hover:text-brand-700">
+              App
+            </a>
           </li>
           <li>
-            <a href="/ofertas" class="hover:text-ink-primary"> Ofertas </a>
+            <a href="/perfiles" class="transition-colors hover:text-brand-700">
+              Perfiles
+            </a>
           </li>
           <li>
-            <a href="/postulaciones" class="hover:text-ink-primary">
+            <a href="/ofertas" class="transition-colors hover:text-brand-700">
+              Ofertas
+            </a>
+          </li>
+          <li>
+            <a
+              href="/postulaciones"
+              class="transition-colors hover:text-brand-700"
+            >
               Postulaciones
             </a>
           </li>

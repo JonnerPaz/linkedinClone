@@ -242,17 +242,20 @@ export function SessionSwitcher({
       aria-label="Selector de sesión"
       aria-busy={isLoading ? 'true' : 'false'}
     >
-      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-nowrap sm:items-center">
         {activeUser ? (
           <span
             id={statusId}
-            class="badge badge-brand max-w-full truncate"
+            class="max-w-full truncate rounded-full border border-pastel-lavender-border bg-pastel-lavender/70 px-3 py-1 text-xs font-semibold text-pastel-lavender-ink"
             title={activeUser.headline}
           >
             Sesión activa: {activeUser.name}
           </span>
         ) : (
-          <span id={statusId} class="badge badge-neutral">
+          <span
+            id={statusId}
+            class="rounded-full border border-border-subtle bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary"
+          >
             Sin sesión activa
           </span>
         )}
@@ -274,7 +277,7 @@ export function SessionSwitcher({
               disabled={isLoading}
               aria-invalid={errorMessage ? 'true' : undefined}
               aria-describedby={errorMessage ? errorId : statusId}
-              class="form-control w-full text-sm sm:w-56"
+              class="form-control min-h-9 w-full py-1.5 text-sm sm:w-48"
             >
               <option value="" disabled={activeUser !== null}>
                 Elegir usuario demo…
@@ -298,7 +301,7 @@ export function SessionSwitcher({
             type="button"
             onClick={handleLogout}
             disabled={isLoading}
-            class="btn btn-secondary w-full shrink-0 sm:w-auto"
+            class="btn btn-secondary min-h-9 w-full shrink-0 px-3 py-1.5 text-xs sm:w-auto"
           >
             Cerrar sesión
           </button>
