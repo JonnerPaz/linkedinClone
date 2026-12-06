@@ -11,7 +11,24 @@
     min-height: 100dvh;
     background-color: var(--color-surface-canvas);
     color: var(--color-ink-primary);
-    line-height: 1.5;
+    line-height: 1.55;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  time,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: var(--color-pastel-lavender);
+    color: var(--color-pastel-lavender-ink);
   }
 
   /* Foco visible accesible para navegación por teclado */
@@ -50,9 +67,9 @@
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
-    box-shadow: 0 4px 12px rgb(15 23 42 / 0.2);
+    box-shadow: 0 6px 18px rgb(55 48 163 / 0.24);
     transform: translateY(-200%);
-    transition: transform 150ms ease;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .skip-link:focus,

@@ -1,44 +1,71 @@
 @theme {
-  /* Marca (paleta profesional con contraste WCAG AA sobre blanco) */
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-600: #0a66c2;
-  --color-brand-700: #004182;
-  --color-brand-800: #003163;
+  /* Marca (índigo suave profundo con contraste WCAG AA sobre blanco y lavanda) */
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #e0e4ff;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #3730a3;
+  --color-brand-800: #27227a;
 
-  /* Superficies y bordes */
-  --color-surface-canvas: #f4f2ee;
+  /* Superficies y bordes (porcelana luminosa) */
+  --color-surface-canvas: #faf9fc;
   --color-surface-card: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-border-subtle: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --color-surface-muted: #f3f1f9;
+  --color-border-subtle: #e8e5f2;
+  --color-border-strong: #d4cee6;
 
-  /* Tintas (texto) */
-  --color-ink-primary: #0f172a;
-  --color-ink-secondary: #475569;
-  --color-ink-muted: #64748b;
+  /* Tintas (texto con contraste WCAG AA >= 4.5:1) */
+  --color-ink-primary: #181926;
+  --color-ink-secondary: #494b63;
+  --color-ink-muted: #666882;
 
-  /* Estados semánticos */
+  /* Paleta pastel editorial */
+  --color-pastel-lavender: #ede9fe;
+  --color-pastel-lavender-border: #ddd6fe;
+  --color-pastel-lavender-ink: #4c1d95;
+
+  --color-pastel-mint: #dcfce7;
+  --color-pastel-mint-border: #bbf7d0;
+  --color-pastel-mint-ink: #14532d;
+
+  --color-pastel-peach: #ffedd5;
+  --color-pastel-peach-border: #fed7aa;
+  --color-pastel-peach-ink: #7c2d12;
+
+  --color-pastel-sky: #e0f2fe;
+  --color-pastel-sky-border: #bae6fd;
+  --color-pastel-sky-ink: #0c4a6e;
+
+  --color-pastel-butter: #fef9c3;
+  --color-pastel-butter-border: #fef08a;
+  --color-pastel-butter-ink: #713f12;
+
+  /* Estados semánticos armonizados */
   --color-success-50: #ecfdf5;
   --color-success-200: #a7f3d0;
-  --color-success-700: #047857;
+  --color-success-700: #065f46;
   --color-warning-50: #fffbeb;
   --color-warning-200: #fde68a;
-  --color-warning-700: #b45309;
-  --color-danger-50: #fef2f2;
-  --color-danger-200: #fecaca;
-  --color-danger-700: #b91c1c;
+  --color-warning-700: #92400e;
+  --color-danger-50: #fff1f2;
+  --color-danger-200: #fecdd3;
+  --color-danger-700: #be123c;
   --color-info-50: #f0f9ff;
   --color-info-200: #bae6fd;
   --color-info-700: #0369a1;
 
-  /* Tipografía de sistema (cero latencia y cero CLS en SSR) */
+  /* Tipografía editorial (máximo 2 familias) */
+  --font-display:
+    'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
   --font-sans:
-    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+    'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  /* Radios y sombras */
-  --radius-card: 0.75rem;
-  --radius-control: 0.5rem;
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  /* Radios y sombras suaves */
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --shadow-card:
+    0 1px 2px 0 rgb(24 25 38 / 0.04), 0 8px 24px -12px rgb(79 70 229 / 0.09);
+  --shadow-card-hover:
+    0 2px 6px 0 rgb(24 25 38 / 0.05), 0 18px 34px -16px rgb(79 70 229 / 0.16);
 }
