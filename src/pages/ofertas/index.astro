@@ -23,17 +23,17 @@ const modality = filters.modality ?? '';
 const hasFilters = Boolean(q || location || modality);
 ---
 
-<BaseLayout title="Ofertas">
-  <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+<BaseLayout title="Ofertas" containerSize="wide">
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>
-      <p class="text-sm font-semibold text-brand-700">
-        Oportunidades laborales
-      </p>
-      <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+      <h1
+        class="font-display text-3xl font-extrabold tracking-tight text-ink-primary sm:text-4xl"
+      >
         Ofertas de empleo
       </h1>
-      <p class="mt-1 max-w-2xl text-ink-secondary">
-        Busca por texto, ubicación o modalidad.
+      <p class="mt-1.5 max-w-[56ch] text-base text-ink-secondary">
+        Busca por puesto, empresa, ubicación o modalidad para encontrar tu
+        próximo equipo.
       </p>
     </div>
     {
@@ -50,7 +50,7 @@ const hasFilters = Boolean(q || location || modality);
     location={location}
     modality={modality}
     resultCount={offers.length}
-    class="mb-6"
+    class="mb-8"
   />
 
   {
