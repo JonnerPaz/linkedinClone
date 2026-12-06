@@ -1,3 +1,15 @@
+# [1.11.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.10.0...v1.11.0) (2026-12-06)
+
+### Features
+
+* **app:** add modern /app workspace with active profile and matched offers ([483a783](https://github.com/JonnerPaz/linkedinClone/commit/483a783c82e2bfe81b4e64b453adae0557569b6c))
+* **applications:** align applications and shared states with pastel design system ([78ce1c4](https://github.com/JonnerPaz/linkedinClone/commit/78ce1c4e81c90c8e29391a0784ddffe681782172))
+* **home:** create editorial pastel landing page with feature showcases ([14a5b83](https://github.com/JonnerPaz/linkedinClone/commit/14a5b838f0c57478ac4dc9e8f9263a91f6298892))
+* **layout:** redesign header, footer, session switcher and full-bleed layout support ([0f33d30](https://github.com/JonnerPaz/linkedinClone/commit/0f33d30933c1ff72b0529df456aabedd6dd099bf))
+* **offers:** redesign offer directory, filters, dossier cards and detail page ([d9cb482](https://github.com/JonnerPaz/linkedinClone/commit/d9cb482cc6570024d3450b65a88725a25c57e921))
+* **profiles:** redesign profile cards, directory and detail view ([50bc03b](https://github.com/JonnerPaz/linkedinClone/commit/50bc03bdf89892f5638aa849b47f695135af9b56))
+* **styles:** define pastel design tokens, typography and editorial surfaces ([ea2ec0c](https://github.com/JonnerPaz/linkedinClone/commit/ea2ec0cd77163b9b058ef4e26c91b6285f8a483d))
+
 # [1.10.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.9.0...v1.10.0) (2026-12-06)
 
 ### Bug Fixes
