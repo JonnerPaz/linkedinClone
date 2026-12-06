@@ -1,0 +1,67 @@
+---
+import Alert from '../../components/Alert.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import ProfileAbout from '../../components/profiles/ProfileAbout.astro';
+import ProfileEducation from '../../components/profiles/ProfileEducation.astro';
+import ProfileExperience from '../../components/profiles/ProfileExperience.astro';
+import ProfileHeader from '../../components/profiles/ProfileHeader.astro';
+import ProfileSkills from '../../components/profiles/ProfileSkills.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRepository } from '../../lib/server';
+import type { UserProfile } from '../../lib/types';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+const activeUser = Astro.locals.user ?? null;
+
+let profile: UserProfile | null = null;
+let loadFailed = false;
+
+try {
+  profile = id ? await getRepository().getUser(id) : null;
+} catch {
+  loadFailed = true;
+}
+
+if (loadFailed) {
+  Astro.response.status = 500;
+} else if (!profile) {
+  Astro.response.status = 404;
+}
+
+const isOwner = profile !== null && activeUser?.id === profile.id;
+const summary = profile?.about.trim().slice(0, 160) || profile?.headline;
+const title = profile ? `${profile.name} · ${profile.headline}` : 'Perfil';
+---
+
+<BaseLayout
+  title={loadFailed ? 'Error al cargar el perfil' : title}
+  description={profile ? summary : undefined}
+  containerSize="narrow"
+>
+  {
+    loadFailed ? (
+      <Alert
+        variant="danger"
+        title="No se pudo cargar el perfil"
+        message="Ocurrió un error en el servidor. Intentá recargar la página en unos instantes."
+      />
+    ) : !profile ? (
+      <EmptyState
+        title="Perfil no encontrado"
+        description="El perfil que buscás no existe o ya no está disponible."
+        actionLabel="Ver todos los perfiles"
+        actionHref="/perfiles"
+      />
+    ) : (
+      <div class="space-y-6">
+        <ProfileHeader user={profile} isOwner={isOwner} />
+        <ProfileAbout about={profile.about} isOwner={isOwner} />
+        <ProfileExperience experience={profile.experience} isOwner={isOwner} />
+        <ProfileEducation education={profile.education} isOwner={isOwner} />
+        <ProfileSkills skills={profile.skills} isOwner={isOwner} />
+      </div>
+    )
+  }
+</BaseLayout>

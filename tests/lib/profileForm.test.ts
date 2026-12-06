@@ -4,6 +4,7 @@ import {
   emptyEducationRow,
   emptyExperienceRow,
   formValuesToInput,
+  hasUnsavedChanges,
   profileToFormValues,
 } from '../../src/lib/client/profileForm';
 import type { UserProfile } from '../../src/lib/types';
@@ -113,5 +114,29 @@ describe('profileForm', () => {
     values.education[0].startYear = 'abc';
     const input = formValuesToInput(values);
     expect(Number.isNaN(input.education[0].startYear)).toBe(true);
+  });
+
+  it('hasUnsavedChanges detecta cambios en campos, filas y habilidades', () => {
+    const initial = profileToFormValues(profile);
+
+    expect(hasUnsavedChanges(initial, profileToFormValues(profile))).toBe(
+      false
+    );
+
+    const renamed = profileToFormValues(profile);
+    renamed.name = 'Otra persona';
+    expect(hasUnsavedChanges(initial, renamed)).toBe(true);
+
+    const withRow = profileToFormValues(profile);
+    withRow.experience.push(emptyExperienceRow());
+    expect(hasUnsavedChanges(initial, withRow)).toBe(true);
+
+    const withSkill = profileToFormValues(profile);
+    withSkill.skills.push('Nueva');
+    expect(hasUnsavedChanges(initial, withSkill)).toBe(true);
+
+    const toggled = profileToFormValues(profile);
+    toggled.experience[0].current = false;
+    expect(hasUnsavedChanges(initial, toggled)).toBe(true);
   });
 });

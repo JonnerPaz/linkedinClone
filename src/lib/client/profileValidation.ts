@@ -38,16 +38,32 @@ export function isProfileFormValid(values: ProfileFormValues): boolean {
   return !hasFieldErrors(validateProfileForm(values));
 }
 
-function sortWeight(key: string): [number, number, string] {
+// Orden en el que aparecen los controles dentro de cada fila del formulario.
+const ROW_FIELD_ORDER = [
+  'role',
+  'company',
+  'startDate',
+  'endDate',
+  'description',
+  'institution',
+  'degree',
+  'startYear',
+  'endYear',
+] as const;
+
+function sortWeight(key: string): [number, number, number] {
   const [section, rawIndex, field = ''] = key.split('.');
   const sectionWeight = SECTION_ORDER.indexOf(
     section as (typeof SECTION_ORDER)[number]
   );
   const index = rawIndex === undefined ? -1 : Number(rawIndex);
+  const fieldWeight = ROW_FIELD_ORDER.indexOf(
+    field as (typeof ROW_FIELD_ORDER)[number]
+  );
   return [
     sectionWeight === -1 ? SECTION_ORDER.length : sectionWeight,
     Number.isNaN(index) ? -1 : index,
-    field,
+    fieldWeight === -1 ? ROW_FIELD_ORDER.length : fieldWeight,
   ];
 }
 
@@ -61,7 +77,7 @@ export function getFirstErrorKey(errors: ProfileFormErrors): string | null {
   return keys.sort((a, b) => {
     const [sa, ia, fa] = sortWeight(a);
     const [sb, ib, fb] = sortWeight(b);
-    return sa - sb || ia - ib || fa.localeCompare(fb);
+    return sa - sb || ia - ib || fa - fb || a.localeCompare(b);
   })[0];
 }
 
