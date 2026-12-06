@@ -137,3 +137,11 @@ export function formValuesToInput(
     skills: [...values.skills],
   };
 }
+
+/** Compara dos estados del formulario para saber si hay cambios sin guardar. */
+export function hasUnsavedChanges(
+  initial: ProfileFormValues,
+  current: ProfileFormValues
+): boolean {
+  return JSON.stringify(initial) !== JSON.stringify(current);
+}
