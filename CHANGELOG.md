@@ -1,3 +1,32 @@
+# [1.10.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.9.0...v1.10.0) (2026-12-06)
+
+### Bug Fixes
+
+* **profiles:** move focus to first invalid field on submit error ([9662850](https://github.com/JonnerPaz/linkedinClone/commit/96628501ba8b6b47ca4cd9ce2fc4f70b3c49c696))
+* **profiles:** order first error by visual field order within a row ([430f352](https://github.com/JonnerPaz/linkedinClone/commit/430f352614bfa3dda386321623ee79281f8f7c5c))
+
+### Features
+
+* **api:** add get profile by id endpoint ([1421618](https://github.com/JonnerPaz/linkedinClone/commit/14216188bcc4b7712b12a94bb882b556f43ccf29))
+* **api:** add list profiles endpoint ([62c564b](https://github.com/JonnerPaz/linkedinClone/commit/62c564b4ed144f7feaf0f1b8cf96166ad366ca87))
+* **api:** add update profile endpoint ([7eb05a8](https://github.com/JonnerPaz/linkedinClone/commit/7eb05a870148c99efcbadea75022afc8b566f478))
+* **profiles:** add accessible form field component ([3d96b82](https://github.com/JonnerPaz/linkedinClone/commit/3d96b82c56fd3ecbde91eed5aaa182e5a397ba57))
+* **profiles:** add character counter to long text fields ([f8384d8](https://github.com/JonnerPaz/linkedinClone/commit/f8384d8d400292851bcc8dbdb8456e4d886b6fb0))
+* **profiles:** add education editor ([2db130a](https://github.com/JonnerPaz/linkedinClone/commit/2db130a36306c4c491416fb16b8bafdc51adc2d0))
+* **profiles:** add error focus target mapping ([02740b9](https://github.com/JonnerPaz/linkedinClone/commit/02740b9451c1f9c9c9e2e52885302f92b7dbc968))
+* **profiles:** add experience editor ([5d973cd](https://github.com/JonnerPaz/linkedinClone/commit/5d973cdac441c9f41e13952a3e34128d0bab0fbb))
+* **profiles:** add live photo preview to edit form ([8e50299](https://github.com/JonnerPaz/linkedinClone/commit/8e502996e3e0a7a7089772119d8365f640dabaf1))
+* **profiles:** add profile about section ([4eb6a68](https://github.com/JonnerPaz/linkedinClone/commit/4eb6a6818cf0bbc0d83fe8ed62ff53716894d21f))
+* **profiles:** add profile about section ([63e9fff](https://github.com/JonnerPaz/linkedinClone/commit/63e9fff90d59295c2f43d1982e0cc4c7112864f9))
+* **profiles:** add profile edit form with basic fields ([980befa](https://github.com/JonnerPaz/linkedinClone/commit/980befad8a81d1cf781356f14db1b759b9ad271c))
+* **profiles:** add profile edit page ([15c232b](https://github.com/JonnerPaz/linkedinClone/commit/15c232b383d50c7db22e557f698dca0a00a27325))
+* **profiles:** add profile education section ([0b3b338](https://github.com/JonnerPaz/linkedinClone/commit/0b3b338966081121bea1b75cc28d0b9d44bfacb3))
+* **profiles:** add profile skills section ([3a06e28](https://github.com/JonnerPaz/linkedinClone/commit/3a06e28c1c29984423a4bad90e0d0759eee1b2e9))
+* **profiles:** add profile update api client ([7e3d3f9](https://github.com/JonnerPaz/linkedinClone/commit/7e3d3f92f26fea2ba83fbcdfbc287da250dd5906))
+* **profiles:** add public profile page with ssr ([d7dc120](https://github.com/JonnerPaz/linkedinClone/commit/d7dc120287a17a921e7ef8ab640231c1e92b1538))
+* **profiles:** add skills editor ([ad8b9cd](https://github.com/JonnerPaz/linkedinClone/commit/ad8b9cd7b9a1d6885440b74aab20d0a3581240f7))
+* **profiles:** add unsaved changes detection helper ([a78afed](https://github.com/JonnerPaz/linkedinClone/commit/a78afedd8966b61d52792aea2c47434a6ee9ed20))
+
 # [1.9.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.8.0...v1.9.0) (2026-12-05)
 
 ### Features
