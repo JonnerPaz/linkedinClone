@@ -1,4 +1,5 @@
 ---
+import { getPastelAccent } from '../../lib/shared/pastelAccent';
 import type { UserProfile } from '../../lib/types';
 import ProfileAvatar from './ProfileAvatar.astro';
 
@@ -8,57 +9,73 @@ export interface Props {
 }
 
 const { user, isOwner = false } = Astro.props;
+const accent = getPastelAccent(user.id);
 ---
 
-<header
-  class="surface-card flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8"
->
-  <ProfileAvatar name={user.name} photoUrl={user.photoUrl} size="lg" />
+<header class="surface-card overflow-hidden">
+  <div class:list={['h-28 w-full sm:h-36', accent.banner]}></div>
 
-  <div class="min-w-0 flex-1">
-    <h1
-      class="text-2xl font-bold tracking-tight break-words text-ink-primary sm:text-3xl"
+  <div class="px-6 pb-7 sm:px-8 sm:pb-8">
+    <div
+      class="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between"
     >
-      {user.name}
-    </h1>
-    <p class="mt-1 text-base text-ink-secondary">{user.headline}</p>
-    {
-      user.location && (
-        <p class="mt-1 flex items-center gap-1.5 text-sm text-ink-muted">
-          <svg
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="h-4 w-4 shrink-0"
-          >
-            <path d="M12 21s7-5.686 7-11a7 7 0 1 0-14 0c0 5.314 7 11 7 11Z" />
-            <circle cx="12" cy="10" r="2.5" />
-          </svg>
-          <span>{user.location}</span>
-        </p>
-      )
-    }
-  </div>
+      <ProfileAvatar
+        name={user.name}
+        photoUrl={user.photoUrl}
+        size="lg"
+        class="ring-4 ring-surface-card"
+      />
 
-  <div class="flex flex-wrap items-center gap-2 sm:self-start">
-    {
-      isOwner ? (
-        <>
-          <span class="badge badge-brand">Tu perfil</span>
-          <a href="/perfiles/editar" class="btn btn-primary">
-            Editar perfil
-          </a>
-        </>
-      ) : (
-        <a href="/perfiles" class="btn btn-secondary">
-          Ver todos los perfiles
-        </a>
-      )
-    }
+      <div class="flex flex-wrap items-center gap-3">
+        {
+          isOwner ? (
+            <>
+              <span class="text-sm font-semibold text-brand-700">
+                Tu perfil
+              </span>
+              <a href="/perfiles/editar" class="btn btn-primary">
+                Editar perfil
+              </a>
+            </>
+          ) : (
+            <a href="/perfiles" class="btn btn-secondary">
+              Ver todos los perfiles
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="mt-5 min-w-0">
+      <h1
+        class="font-display text-3xl font-extrabold tracking-tight break-words text-ink-primary sm:text-4xl"
+      >
+        {user.name}
+      </h1>
+      <p class="mt-1.5 max-w-[60ch] text-base text-ink-secondary">
+        {user.headline}
+      </p>
+      {
+        user.location && (
+          <p class="mt-2 flex items-center gap-1.5 text-sm text-ink-muted">
+            <svg
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-4 w-4 shrink-0"
+            >
+              <path d="M12 21s7-5.686 7-11a7 7 0 1 0-14 0c0 5.314 7 11 7 11Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+            <span>{user.location}</span>
+          </p>
+        )
+      }
+    </div>
   </div>
 </header>

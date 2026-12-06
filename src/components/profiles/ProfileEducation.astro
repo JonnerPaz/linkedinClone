@@ -30,10 +30,14 @@ const items = [...education].sort((a, b) => {
   <ol class="space-y-5">
     {
       items.map((item) => (
-        <li class="border-l-2 border-border-subtle pl-4">
+        <li class="relative border-l-2 border-pastel-mint-border pl-4">
+          <span
+            aria-hidden="true"
+            class="absolute top-1.5 -left-[5px] h-2 w-2 rounded-full bg-pastel-mint-ink"
+          />
           <h3 class="font-semibold text-ink-primary">{item.institution}</h3>
           <p class="text-sm text-ink-secondary">{item.degree}</p>
-          <p class="mt-0.5 text-xs text-ink-muted">
+          <p class="mt-0.5 text-xs text-ink-muted tabular-nums">
             {formatEducationPeriod(item.startYear, item.endYear)}
           </p>
         </li>

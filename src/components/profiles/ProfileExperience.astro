@@ -30,16 +30,20 @@ const items = [...experience].sort((a, b) => {
   <ol class="space-y-6">
     {
       items.map((item) => (
-        <li class="border-l-2 border-border-subtle pl-4">
+        <li class="relative border-l-2 border-pastel-lavender-border pl-5">
+          <span
+            aria-hidden="true"
+            class="absolute top-1.5 -left-[5px] h-2 w-2 rounded-full bg-brand-600"
+          />
           <h3 class="font-semibold text-ink-primary">{item.role}</h3>
-          <p class="text-sm text-ink-secondary">{item.company}</p>
-          <p class="mt-0.5 text-xs text-ink-muted">
+          <p class="text-sm font-medium text-ink-secondary">{item.company}</p>
+          <p class="mt-0.5 text-xs text-ink-muted tabular-nums">
             <time datetime={item.startDate}>
               {formatExperiencePeriod(item.startDate, item.endDate)}
             </time>
           </p>
           {item.description && (
-            <p class="mt-2 text-sm leading-relaxed whitespace-pre-line text-ink-primary">
+            <p class="mt-2.5 max-w-[60ch] text-sm leading-relaxed whitespace-pre-line text-ink-secondary">
               {item.description}
             </p>
           )}

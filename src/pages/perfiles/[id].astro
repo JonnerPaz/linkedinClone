@@ -38,7 +38,7 @@ const title = profile ? `${profile.name} · ${profile.headline}` : 'Perfil';
 <BaseLayout
   title={loadFailed ? 'Error al cargar el perfil' : title}
   description={profile ? summary : undefined}
-  containerSize="narrow"
+  containerSize="default"
 >
   {
     loadFailed ? (
@@ -57,10 +57,19 @@ const title = profile ? `${profile.name} · ${profile.headline}` : 'Perfil';
     ) : (
       <div class="space-y-6">
         <ProfileHeader user={profile} isOwner={isOwner} />
-        <ProfileAbout about={profile.about} isOwner={isOwner} />
-        <ProfileExperience experience={profile.experience} isOwner={isOwner} />
-        <ProfileEducation education={profile.education} isOwner={isOwner} />
-        <ProfileSkills skills={profile.skills} isOwner={isOwner} />
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div class="space-y-6 lg:col-span-8">
+            <ProfileAbout about={profile.about} isOwner={isOwner} />
+            <ProfileExperience
+              experience={profile.experience}
+              isOwner={isOwner}
+            />
+          </div>
+          <div class="space-y-6 lg:col-span-4">
+            <ProfileSkills skills={profile.skills} isOwner={isOwner} />
+            <ProfileEducation education={profile.education} isOwner={isOwner} />
+          </div>
+        </div>
       </div>
     )
   }
