@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { updateProfile } from '../../lib/client/profileApi';
 import {
   formValuesToInput,
+  hasUnsavedChanges,
   profileToFormValues,
   type ProfileFormValues,
 } from '../../lib/client/profileForm';
@@ -36,6 +37,9 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
   const [values, setValues] = useState<ProfileFormValues>(() =>
     profileToFormValues(profile)
   );
+  const [savedValues, setSavedValues] = useState<ProfileFormValues>(() =>
+    profileToFormValues(profile)
+  );
   const [errors, setErrors] = useState<ProfileFormErrors>({});
   const [status, setStatus] = useState<FormStatus>('idle');
   const [message, setMessage] = useState<string | null>(null);
@@ -57,6 +61,22 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
   }, [focusRequest]);
 
   const isSubmitting = status === 'submitting';
+  const isDirty = hasUnsavedChanges(savedValues, values);
+
+  // Avisa al navegador antes de cerrar o recargar con cambios sin guardar.
+  useEffect(() => {
+    if (!isDirty) {
+      return;
+    }
+
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty]);
   const fieldId = (key: string) => `${FIELD_ID_PREFIX}-${key}`;
 
   function touch() {
@@ -97,7 +117,9 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
     const result = await updateProfile(profile.id, formValuesToInput(values));
 
     if (result.ok) {
-      setValues(profileToFormValues(result.profile));
+      const saved = profileToFormValues(result.profile);
+      setValues(saved);
+      setSavedValues(saved);
       setStatus('success');
       setMessage('Tu perfil se actualizó correctamente.');
       onSaved?.(result.profile);

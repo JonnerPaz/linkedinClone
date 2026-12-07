@@ -427,4 +427,54 @@ describe('ProfileEditForm', () => {
       screen.getByRole('img', { name: /Vista previa de la foto de Ana Torres/ })
     ).toBeTruthy();
   });
+
+  function fireBeforeUnload() {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event;
+  }
+
+  it('no advierte al salir si no hay cambios', () => {
+    render(<ProfileEditForm profile={profile} />);
+
+    expect(fireBeforeUnload().defaultPrevented).toBe(false);
+  });
+
+  it('advierte al salir con cambios sin guardar y deja de hacerlo al guardar', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: profile }));
+    render(<ProfileEditForm profile={profile} />);
+
+    type(/Ubicación/, 'Córdoba');
+    expect(fireBeforeUnload().defaultPrevented).toBe(true);
+
+    submit();
+    await screen.findByText('Tu perfil se actualizó correctamente.');
+
+    // Preact limpia los efectos de forma asíncrona.
+    await waitFor(() => {
+      expect(fireBeforeUnload().defaultPrevented).toBe(false);
+    });
+  });
+
+  it('deja de advertir si se revierte el cambio a mano', async () => {
+    render(<ProfileEditForm profile={profile} />);
+
+    type(/Ubicación/, 'Córdoba');
+    type(/Ubicación/, 'Buenos Aires');
+
+    await waitFor(() => {
+      expect(fireBeforeUnload().defaultPrevented).toBe(false);
+    });
+  });
+
+  it('retira el aviso al desmontar el formulario', async () => {
+    const { unmount } = render(<ProfileEditForm profile={profile} />);
+
+    type(/Ubicación/, 'Córdoba');
+    unmount();
+
+    await waitFor(() => {
+      expect(fireBeforeUnload().defaultPrevented).toBe(false);
+    });
+  });
 });
