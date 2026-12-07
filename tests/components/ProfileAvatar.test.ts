@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import ProfileAvatar from '../../src/components//profiles/ProfileAvatar.astro';
+import ProfileAvatar from '../../src/components/profiles/ProfileAvatar.astro';
 
 describe('ProfileAvatar.astro', () => {
   it('muestra la foto con texto alternativo cuando hay photoUrl', async () => {
