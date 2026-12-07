@@ -38,11 +38,11 @@ describe('ProfileSection.astro', () => {
         title: 'Habilidades',
         isEmpty: true,
         isOwner: true,
-        ownerEmptyMessage: 'Agregá tus habilidades.',
+        ownerEmptyMessage: 'Agrega tus habilidades.',
       },
     });
 
-    expect(html).toContain('Agregá tus habilidades.');
+    expect(html).toContain('Agrega tus habilidades.');
     expect(html).toContain('href="/perfiles/editar"');
     expect(html).toContain('Completar');
   });

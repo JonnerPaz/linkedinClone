@@ -42,7 +42,7 @@ describe('FormField', () => {
         label="Nombre"
         value=""
         onInput={() => {}}
-        hint="Como querés que te vean"
+        hint="Como quieres que te vean"
         error="El nombre es obligatorio."
       />
     );
@@ -56,7 +56,7 @@ describe('FormField', () => {
       'nombre-hint nombre-error'
     );
     expect(document.getElementById('nombre-hint')?.textContent).toContain(
-      'Como querés'
+      'Como quieres'
     );
   });
 

@@ -98,7 +98,7 @@ describe('EducationEditor', () => {
         initial={[{ ...filled, startYear: '' }]}
         errors={{
           'education.0.startYear': 'El año de inicio debe ser un entero.',
-          education: 'Podés cargar hasta 10 estudios.',
+          education: 'Puedes cargar hasta 10 estudios.',
         }}
       />
     );
@@ -109,7 +109,7 @@ describe('EducationEditor', () => {
     expect(
       screen.getByLabelText(/Año de inicio/).getAttribute('aria-invalid')
     ).toBe('true');
-    expect(screen.getByText('Podés cargar hasta 10 estudios.')).toBeTruthy();
+    expect(screen.getByText('Puedes cargar hasta 10 estudios.')).toBeTruthy();
   });
 
   it('quita una fila', () => {

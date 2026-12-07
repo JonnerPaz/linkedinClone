@@ -84,7 +84,7 @@ describe('ProfileEditForm', () => {
       (screen.getByLabelText(/Foto de perfil/) as HTMLInputElement).value
     ).toBe('');
     expect(
-      (screen.getByLabelText(/Acerca de vos/) as HTMLTextAreaElement).value
+      (screen.getByLabelText(/Acerca de ti/) as HTMLTextAreaElement).value
     ).toBe('Hola');
     expect(
       screen.getByRole('button', { name: 'Guardar cambios' })
@@ -114,7 +114,7 @@ describe('ProfileEditForm', () => {
     expect(
       screen
         .getAllByRole('alert')
-        .some((el) => el.textContent?.includes('Revisá los campos'))
+        .some((el) => el.textContent?.includes('Revisa los campos'))
     ).toBe(true);
   });
 
@@ -194,7 +194,7 @@ describe('ProfileEditForm', () => {
         {
           error: {
             code: 'VALIDATION_ERROR',
-            message: 'Revisá los campos marcados.',
+            message: 'Revisa los campos marcados.',
             fieldErrors: { headline: 'Titular rechazado por el servidor.' },
           },
         },
@@ -216,7 +216,7 @@ describe('ProfileEditForm', () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(
         {
-          error: { code: 'UNAUTHORIZED', message: 'Necesitás iniciar sesión.' },
+          error: { code: 'UNAUTHORIZED', message: 'Necesitas iniciar sesión.' },
         },
         401
       )
@@ -225,7 +225,7 @@ describe('ProfileEditForm', () => {
 
     submit();
     await waitFor(() => {
-      expect(screen.getByText('Necesitás iniciar sesión.')).toBeTruthy();
+      expect(screen.getByText('Necesitas iniciar sesión.')).toBeTruthy();
     });
 
     fetchMock.mockRejectedValueOnce(new TypeError('offline'));
@@ -354,7 +354,7 @@ describe('ProfileEditForm', () => {
         {
           error: {
             code: 'VALIDATION_ERROR',
-            message: 'Revisá los campos marcados.',
+            message: 'Revisa los campos marcados.',
             fieldErrors: { location: 'Ubicación rechazada.' },
           },
         },
@@ -374,7 +374,7 @@ describe('ProfileEditForm', () => {
     fetchMock.mockResolvedValue(
       jsonResponse(
         {
-          error: { code: 'UNAUTHORIZED', message: 'Necesitás iniciar sesión.' },
+          error: { code: 'UNAUTHORIZED', message: 'Necesitas iniciar sesión.' },
         },
         401
       )
@@ -387,7 +387,7 @@ describe('ProfileEditForm', () => {
       expect(document.activeElement?.getAttribute('role')).toBe('alert');
     });
     expect(document.activeElement?.textContent).toContain(
-      'Necesitás iniciar sesión.'
+      'Necesitas iniciar sesión.'
     );
   });
 
@@ -408,7 +408,7 @@ describe('ProfileEditForm', () => {
     expect(document.getElementById('perfil-about-counter')?.textContent).toBe(
       '4 / 2000 caracteres'
     );
-    type(/Acerca de vos/, 'Hola mundo');
+    type(/Acerca de ti/, 'Hola mundo');
     expect(document.getElementById('perfil-about-counter')?.textContent).toBe(
       '10 / 2000 caracteres'
     );

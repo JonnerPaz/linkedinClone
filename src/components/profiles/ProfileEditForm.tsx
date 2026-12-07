@@ -104,7 +104,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
       setStatus('error');
       const count = Object.keys(found).length;
       setMessage(
-        `Revisá los campos marcados antes de guardar (${count} ${count === 1 ? 'campo con error' : 'campos con errores'}).`
+        `Revisa los campos marcados antes de guardar (${count} ${count === 1 ? 'campo con error' : 'campos con errores'}).`
       );
       setFocusRequest((current) => current + 1);
       return;
@@ -185,7 +185,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
           error={errors.photoUrl}
           type="url"
           inputMode="url"
-          hint="Una URL http(s) o una ruta local que empiece con /. Dejalo vacío para usar tus iniciales."
+          hint="Una URL http(s) o una ruta local que empiece con /. Déjalo vacío para usar tus iniciales."
         />
         <PhotoPreview name={values.name} photoUrl={values.photoUrl} />
       </fieldset>
@@ -200,7 +200,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
 
         <FormField
           id={fieldId('about')}
-          label="Acerca de vos"
+          label="Acerca de ti"
           value={values.about}
           onInput={(value) => setScalar('about', value)}
           error={errors.about}

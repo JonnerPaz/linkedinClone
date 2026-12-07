@@ -38,29 +38,38 @@ const title = profile ? `${profile.name} · ${profile.headline}` : 'Perfil';
 <BaseLayout
   title={loadFailed ? 'Error al cargar el perfil' : title}
   description={profile ? summary : undefined}
-  containerSize="narrow"
+  containerSize="default"
 >
   {
     loadFailed ? (
       <Alert
         variant="danger"
         title="No se pudo cargar el perfil"
-        message="Ocurrió un error en el servidor. Intentá recargar la página en unos instantes."
+        message="Ocurrió un error en el servidor. Intenta recargar la página en unos instantes."
       />
     ) : !profile ? (
       <EmptyState
         title="Perfil no encontrado"
-        description="El perfil que buscás no existe o ya no está disponible."
+        description="El perfil que buscas no existe o ya no está disponible."
         actionLabel="Ver todos los perfiles"
         actionHref="/perfiles"
       />
     ) : (
       <div class="space-y-6">
         <ProfileHeader user={profile} isOwner={isOwner} />
-        <ProfileAbout about={profile.about} isOwner={isOwner} />
-        <ProfileExperience experience={profile.experience} isOwner={isOwner} />
-        <ProfileEducation education={profile.education} isOwner={isOwner} />
-        <ProfileSkills skills={profile.skills} isOwner={isOwner} />
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div class="space-y-6 lg:col-span-8">
+            <ProfileAbout about={profile.about} isOwner={isOwner} />
+            <ProfileExperience
+              experience={profile.experience}
+              isOwner={isOwner}
+            />
+          </div>
+          <div class="space-y-6 lg:col-span-4">
+            <ProfileSkills skills={profile.skills} isOwner={isOwner} />
+            <ProfileEducation education={profile.education} isOwner={isOwner} />
+          </div>
+        </div>
       </div>
     )
   }

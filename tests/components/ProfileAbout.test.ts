@@ -35,7 +35,7 @@ describe('ProfileAbout.astro', () => {
     });
 
     expect(visitor).toContain('todavía no escribió una presentación');
-    expect(owner).toContain('Contá quién sos');
+    expect(owner).toContain('Cuenta quién eres');
     expect(owner).toContain('Completar');
   });
 });

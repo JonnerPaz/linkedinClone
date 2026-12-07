@@ -15,9 +15,15 @@ const { skills, isOwner = false } = Astro.props;
   isEmpty={skills.length === 0}
   isOwner={isOwner}
   emptyMessage="Esta persona todavía no cargó habilidades."
-  ownerEmptyMessage="Sumá las tecnologías y competencias que dominás."
+  ownerEmptyMessage="Suma las tecnologías y competencias que dominas."
 >
   <ul class="flex flex-wrap gap-2">
-    {skills.map((skill) => <li class="badge badge-neutral">{skill}</li>)}
+    {
+      skills.map((skill) => (
+        <li class="rounded-lg border border-border-subtle bg-surface-muted px-3 py-1 text-sm font-medium text-ink-primary">
+          {skill}
+        </li>
+      ))
+    }
   </ul>
 </ProfileSection>

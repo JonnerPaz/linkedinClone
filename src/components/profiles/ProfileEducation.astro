@@ -25,15 +25,19 @@ const items = [...education].sort((a, b) => {
   isEmpty={items.length === 0}
   isOwner={isOwner}
   emptyMessage="Esta persona todavía no cargó su formación."
-  ownerEmptyMessage="Agregá estudios, cursos o certificaciones."
+  ownerEmptyMessage="Agrega estudios, cursos o certificaciones."
 >
   <ol class="space-y-5">
     {
       items.map((item) => (
-        <li class="border-l-2 border-border-subtle pl-4">
+        <li class="border-pastel-mint-border relative border-l-2 pl-4">
+          <span
+            aria-hidden="true"
+            class="bg-pastel-mint-ink absolute top-1.5 -left-[5px] h-2 w-2 rounded-full"
+          />
           <h3 class="font-semibold text-ink-primary">{item.institution}</h3>
           <p class="text-sm text-ink-secondary">{item.degree}</p>
-          <p class="mt-0.5 text-xs text-ink-muted">
+          <p class="mt-0.5 text-xs text-ink-muted tabular-nums">
             {formatEducationPeriod(item.startYear, item.endYear)}
           </p>
         </li>
