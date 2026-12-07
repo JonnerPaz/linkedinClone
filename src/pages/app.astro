@@ -1,0 +1,345 @@
+---
+import EmptyState from '../components/EmptyState.astro';
+import QuickSessionPicker from '../components/islands/QuickSessionPicker';
+import ProfileAvatar from '../components/profiles/ProfileAvatar.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getRepository } from '../lib/server';
+import { rankOffersForUser } from '../lib/shared/offerRecommendations';
+import {
+  getCompanyMonogram,
+  getPastelAccent,
+} from '../lib/shared/pastelAccent';
+import { toUserSummary } from '../lib/shared/session';
+import { MODALITY_LABELS, type ApplicationWithOffer } from '../lib/types';
+
+export const prerender = false;
+
+const activeUser = Astro.locals.user ?? null;
+const repository = getRepository();
+
+const [users, offers, applications] = await Promise.all([
+  repository.listUsers(),
+  repository.listOffers(),
+  activeUser
+    ? repository.listApplicationsByUser(activeUser.id)
+    : Promise.resolve([] as ApplicationWithOffer[]),
+]);
+
+const appliedOfferIds = new Set(applications.map((item) => item.offerId));
+const rankedOffers = rankOffersForUser(offers, activeUser, appliedOfferIds);
+const publishedOffersCount = activeUser
+  ? offers.filter((offer) => offer.ownerId === activeUser.id).length
+  : 0;
+const otherUsers = activeUser
+  ? users.filter((user) => user.id !== activeUser.id)
+  : users;
+const recentApplications = applications.slice(0, 3);
+const activeUserAccent = activeUser ? getPastelAccent(activeUser.id) : null;
+const userSummaries = users.map(toUserSummary);
+
+const formatDate = (value: string): string =>
+  new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(
+    new Date(value)
+  );
+---
+
+<BaseLayout
+  title="Mi espacio"
+  description="Tu perfil activo y posibles ofertas recomendadas en ConectaPanas."
+  containerSize="wide"
+>
+  <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+    {/* Columna izquierda: Perfil activo o selector rápido */}
+    <aside aria-label="Perfil activo" class="lg:sticky lg:top-24 lg:col-span-4">
+      {
+        activeUser && activeUserAccent ? (
+          <div class="surface-card overflow-hidden">
+            <div class:list={['h-20 w-full', activeUserAccent.banner]} />
+            <div class="px-6 pb-6">
+              <div class="-mt-10 flex items-end justify-between gap-3">
+                <ProfileAvatar
+                  name={activeUser.name}
+                  photoUrl={activeUser.photoUrl}
+                  size="md"
+                  class="ring-4 ring-surface-card"
+                />
+                <a
+                  href="/perfiles/editar"
+                  class="text-sm font-semibold text-brand-700 hover:underline"
+                >
+                  Editar perfil
+                </a>
+              </div>
+
+              <h1 class="mt-4 font-display text-2xl font-bold text-ink-primary">
+                {activeUser.name}
+              </h1>
+              <p class="mt-1 text-sm text-ink-secondary">
+                {activeUser.headline}
+              </p>
+              {activeUser.location && (
+                <p class="mt-1.5 text-sm text-ink-muted">
+                  {activeUser.location}
+                </p>
+              )}
+
+              {activeUser.skills.length > 0 && (
+                <p class="mt-4 border-t border-border-subtle pt-4 text-sm text-ink-secondary">
+                  {activeUser.skills.slice(0, 5).join(' · ')}
+                </p>
+              )}
+
+              <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-border-subtle pt-5">
+                <div>
+                  <dt class="text-xs text-ink-muted">Postulaciones</dt>
+                  <dd class="mt-0.5 font-display text-xl font-bold text-ink-primary tabular-nums">
+                    {applications.length}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-ink-muted">Ofertas publicadas</dt>
+                  <dd class="mt-0.5 font-display text-xl font-bold text-ink-primary tabular-nums">
+                    {publishedOffersCount}
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="mt-6 flex flex-col gap-2.5 border-t border-border-subtle pt-5">
+                <a
+                  href={`/perfiles/${activeUser.id}`}
+                  class="btn btn-primary w-full"
+                >
+                  Ver perfil completo
+                </a>
+                <a href="/ofertas/nueva" class="btn btn-secondary w-full">
+                  Publicar una oferta
+                </a>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div class="surface-card p-6">
+            <h1 class="font-display text-2xl font-bold text-ink-primary">
+              Elige tu perfil para empezar
+            </h1>
+            <p class="mt-2 text-sm text-ink-secondary">
+              Activa cualquiera de los perfiles demo en un clic para ver ofertas
+              ajustadas a tus habilidades y gestionar tus postulaciones.
+            </p>
+            <div class="mt-5">
+              <QuickSessionPicker client:load users={userSummaries} />
+            </div>
+          </div>
+        )
+      }
+    </aside>
+
+    {/* Columna derecha: Posibles ofertas y comunidad */}
+    <div class="space-y-10 lg:col-span-8">
+      <section aria-labelledby="recommended-offers-heading">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2
+              id="recommended-offers-heading"
+              class="font-display text-2xl font-bold text-ink-primary"
+            >
+              {
+                activeUser
+                  ? 'Posibles ofertas para vos'
+                  : 'Ofertas activas disponibles'
+              }
+            </h2>
+            <p class="mt-1 text-sm text-ink-secondary">
+              {
+                activeUser
+                  ? 'Ordenadas según coincidencia con tus habilidades, ubicación y modalidad.'
+                  : 'Inicia sesión con un perfil para ordenar las vacantes según tu afinidad.'
+              }
+            </p>
+          </div>
+          <a
+            href="/ofertas"
+            class="text-sm font-semibold text-brand-700 hover:underline"
+          >
+            Filtrar todas ({offers.length})
+          </a>
+        </div>
+
+        {
+          rankedOffers.length === 0 ? (
+            <EmptyState
+              title="No hay ofertas sugeridas por ahora"
+              description="Cuando haya vacantes activas de otros equipos aparecerán aquí."
+              actionLabel="Explorar ofertas"
+              actionHref="/ofertas"
+              headingLevel="h3"
+              compact
+              class="mt-4"
+            />
+          ) : (
+            <div class="surface-card mt-4 overflow-hidden">
+              <ul class="divide-y divide-border-subtle">
+                {rankedOffers.map(
+                  ({ offer, matchedSkills, sameLocation, alreadyApplied }) => {
+                    const accent = getPastelAccent(offer.company);
+                    return (
+                      <li>
+                        <a
+                          href={`/ofertas/${offer.id}`}
+                          class="group flex flex-col gap-4 p-5 transition-colors hover:bg-surface-muted/50 sm:flex-row sm:items-start sm:justify-between sm:p-6"
+                        >
+                          <div class="flex items-start gap-4">
+                            <span
+                              aria-hidden="true"
+                              class:list={[
+                                'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border font-display text-sm font-bold',
+                                accent.monogram,
+                              ]}
+                            >
+                              {getCompanyMonogram(offer.company)}
+                            </span>
+                            <div class="min-w-0">
+                              <h3 class="font-display text-lg font-bold text-ink-primary transition-colors group-hover:text-brand-700">
+                                {offer.title}
+                              </h3>
+                              <p class="mt-1 text-sm text-ink-secondary">
+                                {offer.company} · {offer.location} ·{' '}
+                                {MODALITY_LABELS[offer.modality]}
+                              </p>
+                              <p class="mt-2 line-clamp-2 max-w-[58ch] text-sm text-ink-muted">
+                                {offer.description}
+                              </p>
+                              {activeUser &&
+                                (matchedSkills.length > 0 || sameLocation) && (
+                                  <p class="mt-2.5 text-sm font-medium text-brand-700">
+                                    {matchedSkills.length > 0
+                                      ? `Coincide con ${matchedSkills.slice(0, 3).join(', ')}`
+                                      : 'En tu misma ubicación'}
+                                  </p>
+                                )}
+                            </div>
+                          </div>
+
+                          <div class="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
+                            {alreadyApplied ? (
+                              <span class="badge badge-success">
+                                Ya te postulaste
+                              </span>
+                            ) : (
+                              <span class="text-sm font-semibold text-brand-700 transition-transform group-hover:translate-x-0.5">
+                                Ver oferta →
+                              </span>
+                            )}
+                            <time
+                              datetime={offer.createdAt}
+                              class="text-xs text-ink-muted"
+                            >
+                              {formatDate(offer.createdAt)}
+                            </time>
+                          </div>
+                        </a>
+                      </li>
+                    );
+                  }
+                )}
+              </ul>
+            </div>
+          )
+        }
+      </section>
+
+      {
+        activeUser && recentApplications.length > 0 && (
+          <section aria-labelledby="recent-applications-heading">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2
+                id="recent-applications-heading"
+                class="font-display text-xl font-bold text-ink-primary"
+              >
+                Tus postulaciones recientes
+              </h2>
+              <a
+                href="/postulaciones"
+                class="text-sm font-semibold text-brand-700 hover:underline"
+              >
+                Ver todas ({applications.length})
+              </a>
+            </div>
+
+            <div class="surface-card mt-4 overflow-hidden">
+              <ul class="divide-y divide-border-subtle">
+                {recentApplications.map((application) => (
+                  <li>
+                    <a
+                      href={`/ofertas/${application.offer.id}`}
+                      class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-surface-muted/50"
+                    >
+                      <div class="min-w-0">
+                        <p class="font-semibold text-ink-primary">
+                          {application.offer.title}
+                        </p>
+                        <p class="text-sm text-ink-secondary">
+                          {application.offer.company} · Enviada el{' '}
+                          <time datetime={application.createdAt}>
+                            {formatDate(application.createdAt)}
+                          </time>
+                        </p>
+                      </div>
+                      <span class="badge badge-success">Enviada</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )
+      }
+
+      {
+        otherUsers.length > 0 && (
+          <section aria-labelledby="network-heading">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2
+                id="network-heading"
+                class="font-display text-xl font-bold text-ink-primary"
+              >
+                Personas en la red
+              </h2>
+              <a
+                href="/perfiles"
+                class="text-sm font-semibold text-brand-700 hover:underline"
+              >
+                Ver directorio
+              </a>
+            </div>
+
+            <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+              {otherUsers.slice(0, 4).map((person) => (
+                <li>
+                  <a
+                    href={`/perfiles/${person.id}`}
+                    class="surface-card-interactive flex items-center gap-3.5 p-4"
+                  >
+                    <ProfileAvatar
+                      name={person.name}
+                      photoUrl={person.photoUrl}
+                      size="sm"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <p class="truncate font-semibold text-ink-primary">
+                        {person.name}
+                      </p>
+                      <p class="truncate text-sm text-ink-secondary">
+                        {person.headline}
+                      </p>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

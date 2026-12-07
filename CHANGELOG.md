@@ -1,3 +1,57 @@
+# [1.11.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.10.0...v1.11.0) (2026-12-06)
+
+### Features
+
+* **app:** add modern /app workspace with active profile and matched offers ([483a783](https://github.com/JonnerPaz/linkedinClone/commit/483a783c82e2bfe81b4e64b453adae0557569b6c))
+* **applications:** align applications and shared states with pastel design system ([78ce1c4](https://github.com/JonnerPaz/linkedinClone/commit/78ce1c4e81c90c8e29391a0784ddffe681782172))
+* **home:** create editorial pastel landing page with feature showcases ([14a5b83](https://github.com/JonnerPaz/linkedinClone/commit/14a5b838f0c57478ac4dc9e8f9263a91f6298892))
+* **layout:** redesign header, footer, session switcher and full-bleed layout support ([0f33d30](https://github.com/JonnerPaz/linkedinClone/commit/0f33d30933c1ff72b0529df456aabedd6dd099bf))
+* **offers:** redesign offer directory, filters, dossier cards and detail page ([d9cb482](https://github.com/JonnerPaz/linkedinClone/commit/d9cb482cc6570024d3450b65a88725a25c57e921))
+* **profiles:** redesign profile cards, directory and detail view ([50bc03b](https://github.com/JonnerPaz/linkedinClone/commit/50bc03bdf89892f5638aa849b47f695135af9b56))
+* **styles:** define pastel design tokens, typography and editorial surfaces ([ea2ec0c](https://github.com/JonnerPaz/linkedinClone/commit/ea2ec0cd77163b9b058ef4e26c91b6285f8a483d))
+
+# [1.10.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.9.0...v1.10.0) (2026-12-06)
+
+### Bug Fixes
+
+* **profiles:** move focus to first invalid field on submit error ([9662850](https://github.com/JonnerPaz/linkedinClone/commit/96628501ba8b6b47ca4cd9ce2fc4f70b3c49c696))
+* **profiles:** order first error by visual field order within a row ([430f352](https://github.com/JonnerPaz/linkedinClone/commit/430f352614bfa3dda386321623ee79281f8f7c5c))
+
+### Features
+
+* **api:** add get profile by id endpoint ([1421618](https://github.com/JonnerPaz/linkedinClone/commit/14216188bcc4b7712b12a94bb882b556f43ccf29))
+* **api:** add list profiles endpoint ([62c564b](https://github.com/JonnerPaz/linkedinClone/commit/62c564b4ed144f7feaf0f1b8cf96166ad366ca87))
+* **api:** add update profile endpoint ([7eb05a8](https://github.com/JonnerPaz/linkedinClone/commit/7eb05a870148c99efcbadea75022afc8b566f478))
+* **profiles:** add accessible form field component ([3d96b82](https://github.com/JonnerPaz/linkedinClone/commit/3d96b82c56fd3ecbde91eed5aaa182e5a397ba57))
+* **profiles:** add character counter to long text fields ([f8384d8](https://github.com/JonnerPaz/linkedinClone/commit/f8384d8d400292851bcc8dbdb8456e4d886b6fb0))
+* **profiles:** add education editor ([2db130a](https://github.com/JonnerPaz/linkedinClone/commit/2db130a36306c4c491416fb16b8bafdc51adc2d0))
+* **profiles:** add error focus target mapping ([02740b9](https://github.com/JonnerPaz/linkedinClone/commit/02740b9451c1f9c9c9e2e52885302f92b7dbc968))
+* **profiles:** add experience editor ([5d973cd](https://github.com/JonnerPaz/linkedinClone/commit/5d973cdac441c9f41e13952a3e34128d0bab0fbb))
+* **profiles:** add live photo preview to edit form ([8e50299](https://github.com/JonnerPaz/linkedinClone/commit/8e502996e3e0a7a7089772119d8365f640dabaf1))
+* **profiles:** add profile about section ([4eb6a68](https://github.com/JonnerPaz/linkedinClone/commit/4eb6a6818cf0bbc0d83fe8ed62ff53716894d21f))
+* **profiles:** add profile about section ([63e9fff](https://github.com/JonnerPaz/linkedinClone/commit/63e9fff90d59295c2f43d1982e0cc4c7112864f9))
+* **profiles:** add profile edit form with basic fields ([980befa](https://github.com/JonnerPaz/linkedinClone/commit/980befad8a81d1cf781356f14db1b759b9ad271c))
+* **profiles:** add profile edit page ([15c232b](https://github.com/JonnerPaz/linkedinClone/commit/15c232b383d50c7db22e557f698dca0a00a27325))
+* **profiles:** add profile education section ([0b3b338](https://github.com/JonnerPaz/linkedinClone/commit/0b3b338966081121bea1b75cc28d0b9d44bfacb3))
+* **profiles:** add profile skills section ([3a06e28](https://github.com/JonnerPaz/linkedinClone/commit/3a06e28c1c29984423a4bad90e0d0759eee1b2e9))
+* **profiles:** add profile update api client ([7e3d3f9](https://github.com/JonnerPaz/linkedinClone/commit/7e3d3f92f26fea2ba83fbcdfbc287da250dd5906))
+* **profiles:** add public profile page with ssr ([d7dc120](https://github.com/JonnerPaz/linkedinClone/commit/d7dc120287a17a921e7ef8ab640231c1e92b1538))
+* **profiles:** add skills editor ([ad8b9cd](https://github.com/JonnerPaz/linkedinClone/commit/ad8b9cd7b9a1d6885440b74aab20d0a3581240f7))
+* **profiles:** add unsaved changes detection helper ([a78afed](https://github.com/JonnerPaz/linkedinClone/commit/a78afedd8966b61d52792aea2c47434a6ee9ed20))
+
+# [1.9.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.8.0...v1.9.0) (2026-12-05)
+
+### Features
+
+* **profiles:** add client-side profile validation ([97e735e](https://github.com/JonnerPaz/linkedinClone/commit/97e735e7c3250164c1c5fb8b41c628305a59ae6b))
+* **profiles:** add profile avatar component ([86784cb](https://github.com/JonnerPaz/linkedinClone/commit/86784cb8856846b30137cd6f8327c0e456242620))
+* **profiles:** add profile card component ([58de37e](https://github.com/JonnerPaz/linkedinClone/commit/58de37e2e9bca4628194798069245ffa30b76a87))
+* **profiles:** add profile form value mappers. ([24ca683](https://github.com/JonnerPaz/linkedinClone/commit/24ca6835487dcbbe8aee748b9e3d594d5ddb72a4))
+* **profiles:** add profile formatting helpers ([d8ddec4](https://github.com/JonnerPaz/linkedinClone/commit/d8ddec495e145f08ac723b683815b2c4584ce0a1))
+* **profiles:** add profile header component ([eecc00d](https://github.com/JonnerPaz/linkedinClone/commit/eecc00d42d771b8670d65273e22f0f25092c7fb5))
+* **profiles:** add profile section wrapper component ([9742e42](https://github.com/JonnerPaz/linkedinClone/commit/9742e4259a14a6cca5d629a0b2b7b49c1ee92ef4))
+* **profiles:** add profiles index page ([f424024](https://github.com/JonnerPaz/linkedinClone/commit/f42402419e07d8f1400aeb396d21dff6cccb761f))
+
 # [1.8.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.7.0...v1.8.0) (2026-12-05)
 
 ### Features

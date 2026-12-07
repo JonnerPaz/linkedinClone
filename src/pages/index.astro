@@ -1,8 +1,13 @@
 ---
 import Alert from '../components/Alert.astro';
 import EmptyState from '../components/EmptyState.astro';
+import ProfileAvatar from '../components/profiles/ProfileAvatar.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getRepository } from '../lib/server';
+import {
+  getCompanyMonogram,
+  getPastelAccent,
+} from '../lib/shared/pastelAccent';
 import { MODALITY_LABELS } from '../lib/types';
 
 const activeUser = Astro.locals.user ?? null;
@@ -14,138 +19,403 @@ const [users, offers] = await Promise.all([
   repository.listUsers(),
   repository.listOffers(),
 ]);
+
+const featuredUser = activeUser ?? users[0] ?? null;
+const featuredUserAccent = featuredUser
+  ? getPastelAccent(featuredUser.id)
+  : null;
+const stageOffers = offers.slice(0, 2);
+const showcaseUsers = users.slice(0, 4);
+const showcaseOffers = offers.slice(0, 4);
 ---
 
-<BaseLayout title="Inicio">
-  {
-    authRequired && (
-      <Alert
-        variant="warning"
-        title="Inicia sesión para continuar"
-        message="Elige uno de los usuarios demo en el encabezado para acceder a esa sección."
-        class="mb-6"
-      />
-    )
-  }
-
-  <section class="surface-card mb-8 p-6 sm:p-8">
-    <p class="text-sm font-semibold text-brand-700">
-      Plataforma profesional y de empleo · SSR
-    </p>
-    <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-      Conecta con perfiles y oportunidades laborales
-    </h1>
-    <p class="mt-2 max-w-2xl text-ink-secondary">
-      Explora perfiles profesionales, busca ofertas activas y gestiona tus
-      postulaciones con renderizado en servidor.
-    </p>
-
-    <div class="mt-6 flex flex-wrap gap-3">
-      <a href="/ofertas" class="btn btn-primary">Explorar ofertas</a>
-      <a href="/perfiles" class="btn btn-secondary">Ver perfiles</a>
-      <a href="/postulaciones" class="btn btn-secondary">Mis postulaciones</a>
+<BaseLayout title="Inicio" fullBleed>
+  {/* Hero editorial a ancho completo desde y = 0 */}
+  <section class="hero-pastel-wash border-b border-border-subtle/70">
+    <div class="app-container-wide pt-12 pb-16 sm:pt-16 sm:pb-24">
       {
-        activeUser && (
-          <>
-            <a href="/ofertas/nueva" class="btn btn-secondary">
-              Publicar oferta
-            </a>
-            <a href="/perfiles/editar" class="btn btn-ghost">
-              Editar mi perfil
-            </a>
-          </>
+        authRequired && (
+          <div class="mx-auto mb-8 max-w-2xl">
+            <Alert
+              variant="warning"
+              title="Inicia sesión para continuar"
+              message="Elige uno de los usuarios demo en el encabezado o entra en la app para activar un perfil."
+            />
+          </div>
+        )
+      }
+
+      <div class="mx-auto max-w-4xl text-center">
+        <h1
+          class="font-display text-[clamp(2.6rem,6vw,4.75rem)] leading-[0.98] font-extrabold tracking-[-0.035em] text-ink-primary"
+        >
+          Encuentra tu próximo equipo y muestra tu talento
+        </h1>
+        <p
+          class="mx-auto mt-5 max-w-[54ch] text-base leading-relaxed text-ink-secondary sm:text-lg"
+        >
+          Explora perfiles reales, descubre vacantes activas y postúlate con tu
+          currículum en un espacio claro y sin ruido.
+        </p>
+
+        <div class="mt-8 flex justify-center">
+          <a href="/app" class="btn btn-primary min-h-12 px-7 text-base">
+            {activeUser ? 'Abrir mi espacio' : 'Entrar a la app'}
+          </a>
+        </div>
+      </div>
+
+      {/* Escenario en vivo sobre el pliegue */}
+      {
+        (featuredUser || stageOffers.length > 0) && (
+          <div class="mt-12 grid gap-5 lg:mt-16 lg:grid-cols-12">
+            {featuredUser && featuredUserAccent && (
+              <a
+                href={`/perfiles/${featuredUser.id}`}
+                class="surface-card-interactive group overflow-hidden lg:col-span-5"
+              >
+                <div class:list={['h-20 w-full', featuredUserAccent.banner]} />
+                <div class="px-6 pb-6">
+                  <div class="-mt-9 flex items-end justify-between gap-4">
+                    <ProfileAvatar
+                      name={featuredUser.name}
+                      photoUrl={featuredUser.photoUrl}
+                      size="md"
+                      class="ring-4 ring-surface-card"
+                    />
+                    <span class="text-sm font-semibold text-brand-700 transition-colors group-hover:text-brand-800">
+                      Ver perfil →
+                    </span>
+                  </div>
+                  <p class="mt-4 font-display text-xl font-bold text-ink-primary">
+                    {featuredUser.name}
+                  </p>
+                  <p class="mt-1 text-sm text-ink-secondary">
+                    {featuredUser.headline}
+                  </p>
+                  {featuredUser.location && (
+                    <p class="mt-2 text-sm text-ink-muted">
+                      {featuredUser.location}
+                    </p>
+                  )}
+                  {featuredUser.skills.length > 0 && (
+                    <p class="mt-4 border-t border-border-subtle pt-3 text-sm text-ink-secondary">
+                      {featuredUser.skills.slice(0, 4).join(' · ')}
+                    </p>
+                  )}
+                </div>
+              </a>
+            )}
+
+            <div class="surface-card overflow-hidden lg:col-span-7">
+              <div class="flex items-center justify-between border-b border-border-subtle px-6 py-4">
+                <p class="font-display text-base font-bold text-ink-primary">
+                  Oportunidades activas ahora
+                </p>
+                <a
+                  href="/ofertas"
+                  class="text-sm font-semibold text-brand-700 hover:underline"
+                >
+                  Ver todas ({offers.length})
+                </a>
+              </div>
+
+              {stageOffers.length === 0 ? (
+                <div class="p-6">
+                  <EmptyState
+                    title="Sin ofertas activas"
+                    description="Publica la primera vacante para activar el tablero."
+                    headingLevel="h3"
+                    compact
+                  />
+                </div>
+              ) : (
+                <ul class="divide-y divide-border-subtle">
+                  {stageOffers.map((offer) => {
+                    const accent = getPastelAccent(offer.company);
+                    return (
+                      <li>
+                        <a
+                          href={`/ofertas/${offer.id}`}
+                          class="group flex items-start gap-4 px-6 py-5 transition-colors hover:bg-surface-muted/60"
+                        >
+                          <span
+                            aria-hidden="true"
+                            class:list={[
+                              'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border font-display text-sm font-bold',
+                              accent.monogram,
+                            ]}
+                          >
+                            {getCompanyMonogram(offer.company)}
+                          </span>
+                          <div class="min-w-0 flex-1">
+                            <p class="font-display text-base font-bold text-ink-primary transition-colors group-hover:text-brand-700">
+                              {offer.title}
+                            </p>
+                            <p class="mt-1 text-sm text-ink-secondary">
+                              {offer.company} · {offer.location} ·{' '}
+                              {MODALITY_LABELS[offer.modality]}
+                            </p>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            class="self-center text-sm font-semibold text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-700"
+                          >
+                            →
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
         )
       }
     </div>
   </section>
 
-  <section aria-labelledby="users-heading" class="mb-8">
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 id="users-heading" class="text-xl font-semibold text-ink-primary">
-        Perfiles profesionales ({users.length})
-      </h2>
-      <a
-        href="/perfiles"
-        class="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        Ver todos los perfiles
-      </a>
-    </div>
-
-    {
-      users.length === 0 ? (
-        <EmptyState
-          title="Todavía no hay perfiles disponibles"
-          description="Ejecuta el seed inicial para cargar los perfiles de demostración."
-          headingLevel="h3"
-          compact
-          class="mt-3"
-        />
-      ) : (
-        <ul class="mt-3 grid gap-3 sm:grid-cols-2">
-          {users.map((user) => (
-            <li>
-              <a
-                href={`/perfiles/${user.id}`}
-                class="surface-card block p-4 transition-colors hover:border-brand-600"
-              >
-                <p class="font-semibold text-ink-primary">{user.name}</p>
-                <p class="text-sm text-ink-secondary">{user.headline}</p>
-                <p class="mt-1 text-xs text-ink-muted">{user.location}</p>
-              </a>
-            </li>
-          ))}
+  {/* Sección 1: Perfiles profesionales */}
+  <section aria-labelledby="users-heading" class="py-16 sm:py-24">
+    <div class="app-container-wide grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div class="lg:sticky lg:top-24 lg:col-span-4">
+        <h2
+          id="users-heading"
+          class="font-display text-3xl leading-tight font-bold text-ink-primary sm:text-4xl"
+        >
+          Perfiles que cuentan tu trayectoria real
+        </h2>
+        <p class="mt-4 max-w-[42ch] text-base text-ink-secondary">
+          Presenta tu experiencia, formación y habilidades en una ficha clara
+          que cualquier equipo puede recorrer en segundos.
+        </p>
+        <ul class="mt-6 space-y-2.5 text-base text-ink-secondary">
+          <li class="flex items-start gap-2.5">
+            <span
+              aria-hidden="true"
+              class="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-600"></span>
+            <span>Historial laboral y educación en formato legible</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span
+              aria-hidden="true"
+              class="mt-2 h-2 w-2 shrink-0 rounded-full bg-pastel-mint-ink"
+            ></span>
+            <span>Edición en vivo con vista previa instantánea</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span
+              aria-hidden="true"
+              class="mt-2 h-2 w-2 shrink-0 rounded-full bg-pastel-peach-ink"
+            ></span>
+            <span>Directorio abierto con {users.length} perfiles activos</span>
+          </li>
         </ul>
-      )
-    }
+        <div class="mt-7">
+          <a
+            href="/perfiles"
+            class="inline-flex items-center gap-1.5 text-base font-semibold text-brand-700 hover:underline"
+          >
+            Ver todos los perfiles
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8">
+        {
+          showcaseUsers.length === 0 ? (
+            <EmptyState
+              title="Todavía no hay perfiles disponibles"
+              description="Ejecuta el seed inicial para cargar los perfiles de demostración."
+              headingLevel="h3"
+              compact
+            />
+          ) : (
+            <ul class="grid gap-5 sm:grid-cols-2">
+              {showcaseUsers.map((user) => {
+                const accent = getPastelAccent(user.id);
+                return (
+                  <li>
+                    <a
+                      href={`/perfiles/${user.id}`}
+                      class="surface-card-interactive group block h-full overflow-hidden"
+                    >
+                      <div class:list={['h-14 w-full', accent.banner]} />
+                      <div class="px-5 pb-5">
+                        <div class="-mt-7">
+                          <ProfileAvatar
+                            name={user.name}
+                            photoUrl={user.photoUrl}
+                            size="md"
+                            class="ring-4 ring-surface-card"
+                          />
+                        </div>
+                        <p class="mt-3 font-display text-lg font-bold text-ink-primary transition-colors group-hover:text-brand-700">
+                          {user.name}
+                        </p>
+                        <p class="mt-1 text-sm text-ink-secondary">
+                          {user.headline}
+                        </p>
+                        {user.location && (
+                          <p class="mt-2 text-sm text-ink-muted">
+                            {user.location}
+                          </p>
+                        )}
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        }
+      </div>
+    </div>
   </section>
 
-  <section aria-labelledby="offers-heading">
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 id="offers-heading" class="text-xl font-semibold text-ink-primary">
-        Ofertas activas ({offers.length})
-      </h2>
-      <a
-        href="/ofertas"
-        class="text-sm font-semibold text-brand-700 hover:underline"
-      >
-        Explorar todas las ofertas
-      </a>
-    </div>
+  {/* Sección 2: Ofertas activas en banda tonal pastel */}
+  <section
+    aria-labelledby="offers-heading"
+    class="border-y border-border-subtle/80 bg-pastel-sky/30 py-16 sm:py-24"
+  >
+    <div class="app-container-wide">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div class="max-w-2xl">
+          <h2
+            id="offers-heading"
+            class="font-display text-3xl leading-tight font-bold text-ink-primary sm:text-4xl"
+          >
+            Ofertas activas con requisitos transparentes
+          </h2>
+          <p class="mt-3 text-base text-ink-secondary">
+            Filtra por palabra clave, ciudad o modalidad y revisa el detalle
+            completo antes de enviar tu candidatura.
+          </p>
+        </div>
+        <a
+          href="/ofertas"
+          class="inline-flex shrink-0 items-center gap-1.5 text-base font-semibold text-brand-700 hover:underline"
+        >
+          Explorar todas las ofertas ({offers.length})
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
 
-    {
-      offers.length === 0 ? (
-        <EmptyState
-          title="No hay ofertas activas en este momento"
-          description="Vuelve más tarde o publica una nueva oportunidad laboral."
-          actionLabel={activeUser ? 'Publicar oferta' : undefined}
-          actionHref={activeUser ? '/ofertas/nueva' : undefined}
-          headingLevel="h3"
-          compact
-          class="mt-3"
-        />
-      ) : (
-        <ul class="mt-3 space-y-3">
-          {offers.map((offer) => (
-            <li>
-              <a
-                href={`/ofertas/${offer.id}`}
-                class="surface-card block p-4 transition-colors hover:border-brand-600"
-              >
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 class="font-semibold text-ink-primary">{offer.title}</h3>
-                  <span class="badge badge-brand">
-                    {MODALITY_LABELS[offer.modality]}
-                  </span>
-                </div>
-                <p class="mt-1 text-sm text-ink-secondary">
-                  {offer.company} · {offer.location}
-                </p>
+      {
+        showcaseOffers.length === 0 ? (
+          <EmptyState
+            title="No hay ofertas activas en este momento"
+            description="Vuelve más tarde o publica una nueva oportunidad laboral."
+            actionLabel={activeUser ? 'Publicar oferta' : undefined}
+            actionHref={activeUser ? '/ofertas/nueva' : undefined}
+            headingLevel="h3"
+            compact
+            class="mt-8"
+          />
+        ) : (
+          <div class="surface-card mt-8 overflow-hidden">
+            <ul class="divide-y divide-border-subtle">
+              {showcaseOffers.map((offer) => {
+                const accent = getPastelAccent(offer.company);
+                return (
+                  <li>
+                    <a
+                      href={`/ofertas/${offer.id}`}
+                      class="group flex flex-col gap-4 p-6 transition-colors hover:bg-surface-muted/50 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div class="flex items-start gap-4">
+                        <span
+                          aria-hidden="true"
+                          class:list={[
+                            'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border font-display text-sm font-bold',
+                            accent.monogram,
+                          ]}
+                        >
+                          {getCompanyMonogram(offer.company)}
+                        </span>
+                        <div class="min-w-0">
+                          <h3 class="font-display text-lg font-bold text-ink-primary transition-colors group-hover:text-brand-700">
+                            {offer.title}
+                          </h3>
+                          <p class="mt-1 text-sm text-ink-secondary">
+                            {offer.company} · {offer.location}
+                          </p>
+                          <p class="mt-2 line-clamp-2 max-w-[60ch] text-sm text-ink-muted">
+                            {offer.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="flex shrink-0 items-center justify-between gap-4 sm:flex-col sm:items-end">
+                        <span class="text-sm font-semibold text-brand-700">
+                          {MODALITY_LABELS[offer.modality]}
+                        </span>
+                        <span class="text-sm font-medium text-ink-muted transition-colors group-hover:text-brand-700">
+                          Ver oferta →
+                        </span>
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {/* Sección 3: Flujo completo de postulación y espacio de trabajo */}
+  <section class="py-16 sm:py-24">
+    <div class="app-container-wide">
+      <div
+        class="overflow-hidden rounded-3xl border border-pastel-peach-border/70 bg-gradient-to-br from-pastel-peach/45 via-surface-card to-pastel-lavender/45 p-8 sm:p-12"
+      >
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7">
+            <h2
+              class="font-display text-3xl leading-tight font-bold text-ink-primary sm:text-4xl"
+            >
+              Prueba todo el flujo desde tu espacio personal
+            </h2>
+            <p class="mt-4 max-w-[54ch] text-base text-ink-secondary">
+              Cambia entre perfiles demo en un clic, revisa recomendaciones
+              ajustadas a tus habilidades, publica nuevas vacantes o adjunta tu
+              currículum local sin salir del navegador.
+            </p>
+            <div class="mt-8">
+              <a href="/app" class="btn btn-primary min-h-11 px-6 text-base">
+                Ir a la vista App
               </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
+            </div>
+          </div>
+
+          <div
+            class="grid gap-6 border-t border-border-subtle pt-8 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
+          >
+            <div>
+              <h3 class="font-display text-lg font-bold text-ink-primary">
+                Recomendaciones según tu perfil
+              </h3>
+              <p class="mt-1.5 text-sm text-ink-secondary">
+                Al entrar en App ves tu perfil activo junto a las ofertas que
+                mejor coinciden con tus habilidades y ubicación.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-ink-primary">
+                Postulaciones con respaldo local
+              </h3>
+              <p class="mt-1.5 text-sm text-ink-secondary">
+                Adjunta tu CV en PDF o imagen y vuelve a abrirlo cuando quieras
+                desde tu historial de postulaciones.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 </BaseLayout>

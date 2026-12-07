@@ -31,12 +31,13 @@ const totalLabel = `${total} ${total === 1 ? 'postulación' : 'postulaciones'}`;
 ---
 
 <BaseLayout title="Mis postulaciones">
-  <header class="mb-6">
-    <p class="text-sm font-semibold text-brand-700">Candidaturas</p>
-    <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+  <header class="mb-8">
+    <h1
+      class="font-display text-3xl font-extrabold tracking-tight text-ink-primary sm:text-4xl"
+    >
       Mis postulaciones
     </h1>
-    <p class="mt-1 max-w-2xl text-ink-secondary">
+    <p class="mt-1.5 max-w-[56ch] text-base text-ink-secondary">
       Consulta las candidaturas que enviaste y abre el archivo que adjuntaste.
     </p>
   </header>
@@ -56,9 +57,9 @@ const totalLabel = `${total} ${total === 1 ? 'postulación' : 'postulaciones'}`;
     !activeUser ? (
       <EmptyState
         title="Inicia sesión para ver tus postulaciones"
-        description="Elige uno de los usuarios demo en el encabezado para consultar sus candidaturas."
-        actionLabel="Elegir usuario demo"
-        actionHref="/?auth=required"
+        description="Elige uno de los usuarios demo en el encabezado o entra en la vista App para consultar sus candidaturas."
+        actionLabel="Ir a la vista App"
+        actionHref="/app"
       />
     ) : loadError ? (
       <div>
@@ -80,7 +81,10 @@ const totalLabel = `${total} ${total === 1 ? 'postulación' : 'postulaciones'}`;
       />
     ) : (
       <section aria-labelledby="applications-heading">
-        <h2 id="applications-heading" class="mb-3 text-sm text-ink-secondary">
+        <h2
+          id="applications-heading"
+          class="mb-4 text-sm font-medium text-ink-secondary tabular-nums"
+        >
           {totalLabel}
         </h2>
         <ul class="space-y-4" aria-label="Listado de postulaciones">
