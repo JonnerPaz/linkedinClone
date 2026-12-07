@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { updateProfile } from '../../lib/client/profileApi';
 import {
   formValuesToInput,
+  hasUnsavedChanges,
   profileToFormValues,
   type ProfileFormValues,
 } from '../../lib/client/profileForm';
@@ -36,6 +37,9 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
   const [values, setValues] = useState<ProfileFormValues>(() =>
     profileToFormValues(profile)
   );
+  const [savedValues, setSavedValues] = useState<ProfileFormValues>(() =>
+    profileToFormValues(profile)
+  );
   const [errors, setErrors] = useState<ProfileFormErrors>({});
   const [status, setStatus] = useState<FormStatus>('idle');
   const [message, setMessage] = useState<string | null>(null);
@@ -57,6 +61,22 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
   }, [focusRequest]);
 
   const isSubmitting = status === 'submitting';
+  const isDirty = hasUnsavedChanges(savedValues, values);
+
+  // Avisa al navegador antes de cerrar o recargar con cambios sin guardar.
+  useEffect(() => {
+    if (!isDirty) {
+      return;
+    }
+
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty]);
   const fieldId = (key: string) => `${FIELD_ID_PREFIX}-${key}`;
 
   function touch() {
@@ -84,7 +104,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
       setStatus('error');
       const count = Object.keys(found).length;
       setMessage(
-        `Revisá los campos marcados antes de guardar (${count} ${count === 1 ? 'campo con error' : 'campos con errores'}).`
+        `Revisa los campos marcados antes de guardar (${count} ${count === 1 ? 'campo con error' : 'campos con errores'}).`
       );
       setFocusRequest((current) => current + 1);
       return;
@@ -97,7 +117,9 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
     const result = await updateProfile(profile.id, formValuesToInput(values));
 
     if (result.ok) {
-      setValues(profileToFormValues(result.profile));
+      const saved = profileToFormValues(result.profile);
+      setValues(saved);
+      setSavedValues(saved);
       setStatus('success');
       setMessage('Tu perfil se actualizó correctamente.');
       onSaved?.(result.profile);
@@ -163,7 +185,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
           error={errors.photoUrl}
           type="url"
           inputMode="url"
-          hint="Una URL http(s) o una ruta local que empiece con /. Dejalo vacío para usar tus iniciales."
+          hint="Una URL http(s) o una ruta local que empiece con /. Déjalo vacío para usar tus iniciales."
         />
         <PhotoPreview name={values.name} photoUrl={values.photoUrl} />
       </fieldset>
@@ -178,7 +200,7 @@ export function ProfileEditForm({ profile, onSaved }: ProfileEditFormProps) {
 
         <FormField
           id={fieldId('about')}
-          label="Acerca de vos"
+          label="Acerca de ti"
           value={values.about}
           onInput={(value) => setScalar('about', value)}
           error={errors.about}

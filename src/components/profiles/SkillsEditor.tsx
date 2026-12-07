@@ -23,13 +23,13 @@ export function validateNewSkill(
   const skill = normalizeSkill(value);
 
   if (skill === '') {
-    return 'Escribí una habilidad para agregarla.';
+    return 'Escribe una habilidad para agregarla.';
   }
   if (skill.length > MAX_SKILL_LENGTH) {
     return `Cada habilidad debe tener entre 1 y ${MAX_SKILL_LENGTH} caracteres.`;
   }
   if (current.length >= MAX_SKILLS) {
-    return `Podés cargar hasta ${MAX_SKILLS} habilidades.`;
+    return `Puedes cargar hasta ${MAX_SKILLS} habilidades.`;
   }
   if (current.some((item) => item.toLowerCase() === skill.toLowerCase())) {
     return 'Esta habilidad ya está en tu lista.';
@@ -123,7 +123,7 @@ export function SkillsEditor({
       </div>
 
       <p id={hintId} class="mt-1.5 text-xs text-ink-muted">
-        Presioná Enter o el botón Agregar. {skills.length} de {MAX_SKILLS}{' '}
+        Presiona Enter o el botón Agregar. {skills.length} de {MAX_SKILLS}{' '}
         habilidades.
       </p>
 

@@ -131,7 +131,7 @@ export function EducationEditor({
               inputMode="numeric"
               maxLength={4}
               placeholder="AAAA"
-              hint="Dejalo vacío si todavía estás cursando."
+              hint="Déjalo vacío si todavía estás cursando."
             />
           </div>
 

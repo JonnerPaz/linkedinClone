@@ -40,7 +40,7 @@ export function PhotoPreview({ name, photoUrl }: PhotoPreviewProps) {
 
       <p class="text-xs text-ink-muted">
         {failedUrl === url && url !== ''
-          ? 'No se pudo cargar la imagen. Revisá la URL o usá tus iniciales.'
+          ? 'No se pudo cargar la imagen. Revisa la URL o usa tus iniciales.'
           : showImage
             ? 'Así se verá tu foto de perfil.'
             : 'Sin foto: se muestran tus iniciales.'}

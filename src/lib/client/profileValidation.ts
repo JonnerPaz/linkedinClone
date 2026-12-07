@@ -27,7 +27,7 @@ export function validateProfileForm(
     const key = `experience.${index}.endDate`;
     if (!row.current && row.endDate.trim() === '' && !errors[key]) {
       errors[key] =
-        'Indicá la fecha de fin o marcá que trabajás actualmente aquí.';
+        'Indica la fecha de fin o marca que trabajas actualmente aquí.';
     }
   });
 

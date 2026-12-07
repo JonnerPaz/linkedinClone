@@ -123,8 +123,8 @@ describe('ExperienceEditor', () => {
         initial={[{ ...filled, role: '', current: false }]}
         errors={{
           'experience.0.role': 'El puesto debe tener entre 2 y 80 caracteres.',
-          'experience.0.endDate': 'Indicá la fecha de fin.',
-          experience: 'Podés cargar hasta 10 experiencias.',
+          'experience.0.endDate': 'Indica la fecha de fin.',
+          experience: 'Puedes cargar hasta 10 experiencias.',
         }}
       />
     );
@@ -139,7 +139,7 @@ describe('ExperienceEditor', () => {
       'true'
     );
     expect(
-      screen.getByText('Podés cargar hasta 10 experiencias.')
+      screen.getByText('Puedes cargar hasta 10 experiencias.')
     ).toBeTruthy();
   });
 

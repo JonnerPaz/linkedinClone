@@ -32,14 +32,14 @@ if (!activeUser) {
 
 <BaseLayout
   title="Editar mi perfil"
-  description="Actualizá tu información profesional, experiencia, formación y habilidades."
+  description="Actualiza tu información profesional, experiencia, formación y habilidades."
   containerSize="narrow"
 >
   {
     !activeUser ? (
       <EmptyState
-        title="Necesitás iniciar sesión"
-        description="Elegí un usuario demo en el selector de sesión del encabezado para editar su perfil."
+        title="Necesitas iniciar sesión"
+        description="Elige un usuario demo en el selector de sesión del encabezado para editar su perfil."
         actionLabel="Ver perfiles"
         actionHref="/perfiles"
         actionVariant="secondary"
@@ -48,12 +48,12 @@ if (!activeUser) {
       <Alert
         variant="danger"
         title="No se pudo cargar tu perfil"
-        message="Ocurrió un error en el servidor. Intentá recargar la página en unos instantes."
+        message="Ocurrió un error en el servidor. Intenta recargar la página en unos instantes."
       />
     ) : !profile ? (
       <EmptyState
         title="Tu perfil no existe"
-        description="No encontramos el perfil de la sesión activa. Elegí otro usuario demo."
+        description="No encontramos el perfil de la sesión activa. Elige otro usuario demo."
         actionLabel="Ver perfiles"
         actionHref="/perfiles"
         actionVariant="secondary"

@@ -29,7 +29,7 @@ function addSkill(value: string) {
 
 describe('validateNewSkill', () => {
   it('rechaza vacías, largas, duplicadas y exceso de cantidad', () => {
-    expect(validateNewSkill('  ', [])).toContain('Escribí una habilidad');
+    expect(validateNewSkill('  ', [])).toContain('Escribe una habilidad');
     expect(validateNewSkill('x'.repeat(31), [])).toContain('entre 1 y 30');
     expect(validateNewSkill('astro', ['Astro'])).toContain('ya está');
     expect(
@@ -100,7 +100,7 @@ describe('SkillsEditor', () => {
 
     addSkill('');
     expect(screen.getByRole('alert').textContent).toContain(
-      'Escribí una habilidad'
+      'Escribe una habilidad'
     );
   });
 

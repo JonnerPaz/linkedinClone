@@ -1,11 +1,11 @@
 import type { ApiErrorCode, ProfileUpdateInput, UserProfile } from '../types';
 
 export const NETWORK_ERROR_MESSAGE =
-  'No se pudo conectar con el servidor. Verificá tu conexión e intentá nuevamente.';
+  'No se pudo conectar con el servidor. Verifica tu conexión e intenta nuevamente.';
 export const INVALID_RESPONSE_MESSAGE =
-  'La respuesta del servidor no es válida. Intentá nuevamente.';
+  'La respuesta del servidor no es válida. Intenta nuevamente.';
 export const UPDATE_ERROR_FALLBACK =
-  'No se pudo guardar el perfil. Intentá nuevamente.';
+  'No se pudo guardar el perfil. Intenta nuevamente.';
 
 export type UpdateProfileResult =
   | { ok: true; profile: UserProfile }

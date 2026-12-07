@@ -35,7 +35,7 @@ describe('ProfileSkills.astro', () => {
     });
 
     expect(visitor).toContain('todavía no cargó habilidades');
-    expect(owner).toContain('Sumá las tecnologías');
+    expect(owner).toContain('Suma las tecnologías');
     expect(visitor).not.toContain('<ul');
   });
 });

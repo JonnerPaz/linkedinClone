@@ -63,7 +63,7 @@ describe('profileApi.updateProfile', () => {
         {
           error: {
             code: 'VALIDATION_ERROR',
-            message: 'Revisá los campos marcados.',
+            message: 'Revisa los campos marcados.',
             fieldErrors: { name: 'Muy corto', bad: 3, empty: '  ' },
           },
         },
@@ -76,7 +76,7 @@ describe('profileApi.updateProfile', () => {
       ok: false,
       status: 422,
       code: 'VALIDATION_ERROR',
-      message: 'Revisá los campos marcados.',
+      message: 'Revisa los campos marcados.',
       fieldErrors: { name: 'Muy corto' },
     });
   });

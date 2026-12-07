@@ -22,7 +22,7 @@ describe('Página /perfiles/editar (SSR)', () => {
     const html = await response.text();
 
     expect(response.status).toBe(401);
-    expect(html).toContain('Necesitás iniciar sesión');
+    expect(html).toContain('Necesitas iniciar sesión');
     expect(html).not.toContain('<form');
     expect(html).toContain('href="/perfiles"');
   });
