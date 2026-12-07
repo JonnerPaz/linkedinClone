@@ -1,3 +1,14 @@
+# [1.12.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.11.0...v1.12.0) (2026-12-07)
+
+### Bug Fixes
+
+* **profiles:** fix import path typo in avatar test ([1c11dda](https://github.com/JonnerPaz/linkedinClone/commit/1c11ddacc889b83d3180a74abd09b3429a680cb0))
+* **test:** actualizar texto esperado en ProfileEducation.test.ts ([2cd95a6](https://github.com/JonnerPaz/linkedinClone/commit/2cd95a603db5852b84434a92da2283a55d19e096))
+
+### Features
+
+* **profiles:** warn about unsaved changes before leaving ([21d23c9](https://github.com/JonnerPaz/linkedinClone/commit/21d23c9e1a2ef96cfb63425ba7ba9d49d72a218d))
+
 # [1.11.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.10.0...v1.11.0) (2026-12-06)
 
 ### Features
