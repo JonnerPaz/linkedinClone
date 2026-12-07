@@ -161,26 +161,26 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 **Archivos propios:** `src/pages/perfiles/*`, `src/pages/api/profiles/*`,
 `src/components/profiles/*`, `src/lib/client/profileValidation.ts`.
 
-- [ ] Crear el índice de perfiles en SSR (`src/pages/perfiles/index.astro`) con
+- [x] Crear el índice de perfiles en SSR (`src/pages/perfiles/index.astro`) con
       enlace a cada perfil público y estado vacío. **Obligatorio.**
-- [ ] Crear vista pública de perfil en **SSR obligatorio**
+- [x] Crear vista pública de perfil en **SSR obligatorio**
       (`src/pages/perfiles/[id].astro`) mostrando nombre, fotografía,
       presentación, experiencia, formación y habilidades.
-- [ ] Garantizar que abrir `/perfiles/[id]` directamente devuelve los datos
+- [x] Garantizar que abrir `/perfiles/[id]` directamente devuelve los datos
       principales en el HTML del servidor y maneja estado `404`/error si no
       existe.
-- [ ] Crear endpoints BFF `src/pages/api/profiles/index.ts` y
+- [x] Crear endpoints BFF `src/pages/api/profiles/index.ts` y
       `src/pages/api/profiles/[id].ts` para consultar y actualizar el perfil del
       usuario activo (validando sesión simulada).
-- [ ] Crear página y formulario de edición (`src/pages/perfiles/editar.astro` e
+- [x] Crear página y formulario de edición (`src/pages/perfiles/editar.astro` e
       isla `ProfileEditForm.tsx`) para editar datos básicos (nombre, headline,
       foto, presentación y ubicación), experiencia, formación y habilidades del
       usuario activo.
-- [ ] Implementar validación por campo mostrando errores junto a cada control,
+- [x] Implementar validación por campo mostrando errores junto a cada control,
       estados diferenciados (carga, éxito, error) y accesibilidad por teclado.
-- [ ] Verificar que los cambios de perfil se reflejan en `/perfiles/[id]` y se
+- [x] Verificar que los cambios de perfil se reflejan en `/perfiles/[id]` y se
       conservan al recargar la página.
-- [ ] Verificar que las páginas SSR de perfiles lean el repositorio directamente
+- [x] Verificar que las páginas SSR de perfiles lean el repositorio directamente
       y no hagan `fetch` a `/api/*`.
 
 ### Integrante 3 — Ofertas de empleo (Listado SSR, Filtros, Detalle y CRUD)
