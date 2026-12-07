@@ -55,6 +55,6 @@ describe('ProfileEducation.astro', () => {
     });
 
     expect(visitor).toContain('todavía no cargó su formación');
-    expect(owner).toContain('Agrega estudios');
+    expect(owner).toContain('Agregá estudios');
   });
 });
