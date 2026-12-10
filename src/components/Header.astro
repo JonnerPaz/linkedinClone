@@ -1,12 +1,11 @@
 ---
 import type { UserSummary } from '../lib/types';
-import SessionSwitcher from './islands/SessionSwitcher';
+import UserMenu from './islands/UserMenu';
 
 export interface Props {
   navLinks: { href: string; label: string }[];
   isCurrentPath: (href: string) => boolean;
   activeUser?: UserSummary | null;
-  users?: UserSummary[];
   transparent?: boolean;
 }
 
@@ -14,7 +13,6 @@ const {
   navLinks,
   isCurrentPath,
   activeUser = null,
-  users = [],
   transparent = false,
 } = Astro.props;
 ---
@@ -74,7 +72,7 @@ const {
       </nav>
 
       <div class="order-2 lg:order-3">
-        <SessionSwitcher client:load users={users} initialUser={activeUser} />
+        <UserMenu client:load user={activeUser} />
       </div>
     </div>
   </header>

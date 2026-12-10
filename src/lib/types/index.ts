@@ -59,6 +59,32 @@ export interface UserSummary {
   photoUrl: string | null;
 }
 
+export interface AuthCredential {
+  userId: UUID;
+  email: string;
+  passwordHash: string;
+  createdAt: ISODateString;
+  updatedAt: ISODateString;
+}
+
+export interface SessionRecord {
+  tokenHash: string;
+  userId: UUID;
+  createdAt: ISODateString;
+  expiresAt: ISODateString;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
 export interface JobOffer {
   id: UUID;
   ownerId: UUID;
@@ -98,6 +124,8 @@ export interface ApplicationWithOffer extends Application {
 export interface Database {
   version: number;
   users: UserProfile[];
+  credentials: AuthCredential[];
+  sessions: SessionRecord[];
   offers: JobOffer[];
   applications: Application[];
 }
@@ -142,6 +170,7 @@ export type ApiErrorCode =
   | 'NOT_FOUND'
   | 'DUPLICATE_APPLICATION'
   | 'OFFER_WITHDRAWN'
+  | 'EMAIL_TAKEN'
   | 'VALIDATION_ERROR'
   | 'INTERNAL_ERROR';
 

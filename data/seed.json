@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "users": [
     {
       "id": "user-ana",
@@ -146,6 +146,37 @@
       "updatedAt": "2026-01-13T14:00:00.000Z"
     }
   ],
+  "credentials": [
+    {
+      "userId": "user-ana",
+      "email": "ana@conectapanas.dev",
+      "passwordHash": "scrypt$16384$8$1$OeZRgmlWifqgLObCq3Jq6A$KXvjodvSguV0Qr2ZB47wdm3U96LWF6P25HO6mJY5f1uMDVL9ktK3RxmfRhinuGJR6Wqmzicak1txKBrFCNtjRQ",
+      "createdAt": "2026-01-09T10:00:00.000Z",
+      "updatedAt": "2026-01-09T10:00:00.000Z"
+    },
+    {
+      "userId": "user-luis",
+      "email": "luis@conectapanas.dev",
+      "passwordHash": "scrypt$16384$8$1$NmiVmpBFOuOIX4pAD3W6Wg$XS_NK8yEbtK87hojvI_5BhfnL_6Kf_LoyIKXYZX_tsQgJPkA7yowq3gGeJ6SY5kpoyzdvlFI5hxrmQuIx2VhSQ",
+      "createdAt": "2026-01-11T10:00:00.000Z",
+      "updatedAt": "2026-01-11T10:00:00.000Z"
+    },
+    {
+      "userId": "user-maria",
+      "email": "maria@conectapanas.dev",
+      "passwordHash": "scrypt$16384$8$1$lvBdrvYyC9PB568-m70hww$zS5kqc7-EJHJAD2mX93Nk5q_Ae-ZtKWFNURhlHBkEovwS7lVGE6PwPHOF8t-EQuo2xlNIZPFdGv_Dku7dyprHA",
+      "createdAt": "2026-01-12T10:00:00.000Z",
+      "updatedAt": "2026-01-12T10:00:00.000Z"
+    },
+    {
+      "userId": "user-carlos",
+      "email": "carlos@conectapanas.dev",
+      "passwordHash": "scrypt$16384$8$1$PLOqVbE-ssEBodhXYcP4KQ$5pTrwBKWQhUwjrgtCN5szas-UKfqR-fTejGw3NJD8qSqUah9ascJvs2_IBOxDA27lPBdn_ZVt22O_hfkyVbtMg",
+      "createdAt": "2026-01-13T14:00:00.000Z",
+      "updatedAt": "2026-01-13T14:00:00.000Z"
+    }
+  ],
+  "sessions": [],
   "offers": [
     {
       "id": "offer-001",

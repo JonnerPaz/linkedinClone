@@ -30,15 +30,16 @@ persistencia [`PLAN_SQLITE.md`](./PLAN_SQLITE.md).
 
 El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 
-- **Entidades:** `UserProfile`, `JobOffer`, `Application`, `AttachmentMeta`,
-  `Database`.
+- **Entidades:** `UserProfile`, `AuthCredential`, `SessionRecord`, `JobOffer`,
+  `Application`, `AttachmentMeta`, `Database`.
 - **Persistencia:** interfaz `Repository`; `JsonRepository` en la Fase 0 y
   `SqliteRepository` real en la Fase 2.5; factory `getRepository()`
   seleccionable con `DATA_STORE=json|sqlite`. El detalle está en
   [`PLAN_SQLITE.md`](./PLAN_SQLITE.md).
-- **Sesión:** cookie `activeUserId` + `Astro.locals.user`.
-- **APIs:** `POST/DELETE/GET /api/session`, `PATCH /api/profiles/[id]`,
-  `POST /api/offers`, `PATCH/DELETE /api/offers/[id]`, `POST /api/applications`.
+- **Sesión:** cookie `sessionToken` (token opaco) + `Astro.locals.user`.
+- **APIs:** `POST /api/auth/register`, `POST /api/auth/login`,
+  `GET/DELETE /api/session`, `PATCH /api/profiles/[id]`, `POST /api/offers`,
+  `PATCH/DELETE /api/offers/[id]`, `POST /api/applications`.
 - **Adjuntos:** metadata en el servidor; `Blob` en IndexedDB.
 - **Errores:** `{ error: { code, message, fieldErrors? } }`.
 
@@ -128,27 +129,32 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 
 ## Fase 1 — Desarrollo en paralelo (4 carriles)
 
-### Integrante 1 — Core SSR, Layout común, Inicio y Sesión simulada
+### Integrante 1 — Core SSR, Layout común, Inicio y Autenticación
 
 **Archivos propios:** `src/layouts/`, `src/components/common/`,
-`src/components/islands/SessionSwitcher.tsx`, `src/lib/server/session.ts`,
-`src/middleware.ts`, `src/pages/api/session.ts`, `src/pages/index.astro`,
-`src/pages/404.astro`, `src/pages/500.astro`.
+`src/components/islands/LoginForm.tsx`, `RegisterForm.tsx`, `UserMenu.tsx`,
+`src/lib/server/session.ts`, `src/lib/server/password.ts`, `src/middleware.ts`,
+`src/pages/api/session.ts`, `src/pages/api/auth/`, `src/pages/login.astro`,
+`src/pages/registro.astro`, `src/pages/index.astro`, `src/pages/404.astro`,
+`src/pages/500.astro`.
 
 - [x] Crear `src/layouts/BaseLayout.astro` con HTML semántico, enlace de salto
       accesible, navegación por teclado y diseño adaptable.
 - [x] Crear componentes comunes en `src/components/common/`: `Header.astro`,
       `Alert.astro`, `EmptyState.astro`, `LoadingState.astro` y
       `FieldError.astro`.
-- [x] Implementar `src/middleware.ts` para leer la cookie `activeUserId` y
-      cargar `Astro.locals.user`.
-- [x] Implementar lectura/escritura de cookie HTTP de sesión simulada en
-      `src/lib/server/session.ts` (`Astro.cookies`, `path: '/'`).
-- [x] Crear endpoint BFF `src/pages/api/session.ts` (`POST` para iniciar/cambiar
-      usuario activo, `DELETE` para cerrar sesión y `GET` para consultar el
-      usuario activo).
-- [x] Crear isla Preact `SessionSwitcher.tsx` para seleccionar usuario demo o
-      cerrar sesión y refrescar vistas y acciones según la sesión activa.
+- [x] Implementar `src/middleware.ts` para resolver la cookie `sessionToken` y
+      cargar `Astro.locals.user`; redirigir rutas protegidas a `/login`.
+- [x] Implementar sesiones opacas en `src/lib/server/session.ts`: token
+      aleatorio, cookie HTTP y persistencia solo del hash SHA-256.
+- [x] Implementar hashing de contraseñas con `scrypt` en
+      `src/lib/server/password.ts`.
+- [x] Crear endpoints BFF de autenticación (`POST /api/auth/register`,
+      `POST /api/auth/login`) y `GET/DELETE /api/session`.
+- [x] Crear islas Preact `LoginForm.tsx`, `RegisterForm.tsx` y `UserMenu.tsx`
+      para iniciar sesión, registrarse y cerrar sesión.
+- [x] Crear páginas `/login` y `/registro` con validación por campo, estados de
+      carga/error y redirección segura mediante `next`.
 - [x] Implementar página de inicio `src/pages/index.astro` con acceso rápido a
       perfiles, ofertas y postulaciones.
 - [x] Crear páginas `src/pages/404.astro` y `src/pages/500.astro` con el layout
@@ -171,7 +177,7 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
       existe.
 - [x] Crear endpoints BFF `src/pages/api/profiles/index.ts` y
       `src/pages/api/profiles/[id].ts` para consultar y actualizar el perfil del
-      usuario activo (validando sesión simulada).
+      usuario activo (validando la sesión autenticada).
 - [x] Crear página y formulario de edición (`src/pages/perfiles/editar.astro` e
       isla `ProfileEditForm.tsx`) para editar datos básicos (nombre, headline,
       foto, presentación y ubicación), experiencia, formación y habilidades del
@@ -256,8 +262,9 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
       `/postulaciones`.
 - [ ] Verificar prevención de postulaciones duplicadas, auto-postulación y
       postulación a ofertas retiradas.
-- [ ] Verificar permisos al cambiar o cerrar la sesión simulada: solo el dueño
-      edita/retira su oferta, solo el usuario activo edita su perfil.
+- [ ] Verificar permisos al iniciar/cerrar sesión: solo el dueño edita/retira su
+      oferta, solo el usuario autenticado edita su perfil y las rutas protegidas
+      redirigen a `/login`.
 - [ ] Auditar diseño responsive (móvil, tablet, escritorio), controles
       identificables (`label`/`aria-*`) y navegación completa por teclado.
 - [ ] Confirmar que `pnpm format:check`, `pnpm build` y, cuando exista la suite,
@@ -315,7 +322,8 @@ El detalle completo está en [`DATA_CONTRACT.md`](./DATA_CONTRACT.md). Resumen:
 - [ ] Escribir tests de `db:reset` y de la migración JSON → SQLite. (`db:reset`
       JSON listo en `tests/scripts/db-reset.test.ts`; falta migración SQLite
       opcional).
-- [x] Escribir tests de sesión, middleware y `/api/session`.
+- [x] Escribir tests de autenticación, contraseñas, sesión, middleware,
+      `/api/auth/*` y `/api/session`.
 - [ ] Escribir tests de perfiles (validadores, API, isla, SSR).
 - [x] Escribir tests de ofertas (filtros, API, formularios, SSR).
 - [x] Escribir tests de postulaciones (IndexedDB, `fileValidation`, API, islas,
@@ -375,5 +383,6 @@ Una tarea se considera terminada cuando:
 - Los adjuntos viven en IndexedDB; el servidor solo guarda metadata.
 - La implementación real de SQLite se planifica en `PLAN_SQLITE.md`; el default
   sigue siendo JSON hasta verificar la paridad.
-- El seed es la única fuente de datos demo para JSON y SQLite; no debe contener
-  credenciales ni datos personales sensibles.
+- El seed es la única fuente de datos demo para JSON y SQLite; incluye
+  credenciales de demostración con contraseña pública (`Demo1234!`) y no debe
+  contener datos personales sensibles.

@@ -17,9 +17,9 @@ con renderizado real en servidor.
 
 ## Características principales
 
-- **Inicio y cierre de sesión simulados**: Selector de usuario activo (sin
-  credenciales reales) que adapta las vistas y acciones disponibles según la
-  sesión actual.
+- **Registro e inicio de sesión con email y contraseña**: Cuentas demo con
+  credenciales conocidas y sesiones opacas del lado del servidor que adaptan las
+  vistas y acciones disponibles según la sesión actual.
 - **Perfiles profesionales**: Visualización pública del perfil (nombre, foto,
   presentación, experiencia, formación y habilidades) y edición de los datos del
   usuario activo, reflejando los cambios al consultar su perfil.
@@ -40,13 +40,23 @@ con renderizado real en servidor.
   por campo, estados diferenciados (carga, vacío, éxito y error), diseño
   adaptable y navegación por teclado.
 
+### Cuentas demo
+
+El seed incluye cuatro cuentas con la contraseña `Demo1234!`:
+
+- `ana@conectapanas.dev`
+- `luis@conectapanas.dev`
+- `maria@conectapanas.dev`
+- `carlos@conectapanas.dev`
+
 ## Herramientas y Tecnologías
 
 - **Framework**: Astro con SSR real (opción de `output: 'server'` y
   `@astrojs/node`), generando el HTML en cada solicitud en las rutas públicas y
   de detalle.
 - **Librería de islas**: Preact, utilizado únicamente en islas interactivas
-  puntuales (formularios, selector de sesión y manejo de adjuntos).
+  puntuales (formularios de autenticación y perfil, menú de cuenta y manejo de
+  adjuntos).
 - **Lenguaje de programación**: TypeScript.
 - **Estilos**: Tailwind CSS.
 - **Calidad y equipo**: Prettier (con plugins para Astro y Tailwind),
@@ -66,10 +76,11 @@ externo separado, el flujo funciona en tres capas:
    recargar o abrir directamente `/perfiles/[id]` o `/ofertas/[id]`, el servidor
    ya conoce los cambios y entrega el HTML actualizado desde la primera
    respuesta.
-2. **Sesión simulada mediante cookies (`Astro.cookies`)**: El identificador del
-   usuario activo se guarda en una cookie HTTP. De esta forma, el servidor sabe
-   quién está conectado antes de renderizar la página y muestra directamente las
-   acciones permitidas sin parpadeos de hidratación.
+2. **Autenticación y sesión con cookies (`Astro.cookies`)**: Las contraseñas se
+   validan contra hashes `scrypt` y se emite un token de sesión opaco que se
+   guarda en una cookie HTTP (`sessionToken`). El servidor almacena solo el hash
+   SHA-256 del token y resuelve el usuario antes de renderizar la página, así
+   muestra directamente las acciones permitidas sin parpadeos de hidratación.
 3. **Archivos adjuntos en `IndexedDB` (navegador)**: El servidor de Astro no lee
    `IndexedDB`, pero tampoco lo necesita: al adjuntar un CV, el archivo binario
    (`File`/`Blob`) se guarda en `IndexedDB` del navegador bajo un ID único
@@ -93,7 +104,7 @@ externo separado, el flujo funciona en tres capas:
 ├── src/
 │   ├── components/
 │   │   ├── common/           # UI base Astro (Header, Alert, EmptyState)
-│   │   ├── islands/          # Islas Preact (SessionSwitcher, FilePicker)
+│   │   ├── islands/          # Islas Preact (LoginForm, UserMenu, FilePicker)
 │   │   ├── offers/           # Tarjetas, filtros y formularios de ofertas
 │   │   └── profiles/         # Secciones de perfil y edición
 │   ├── layouts/

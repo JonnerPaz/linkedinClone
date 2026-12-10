@@ -19,7 +19,9 @@ export class ConflictError extends Error {
   constructor(
     message = 'La operación entra en conflicto con el estado actual',
     public code:
-      'DUPLICATE_APPLICATION' | 'OFFER_WITHDRAWN' = 'DUPLICATE_APPLICATION'
+      | 'DUPLICATE_APPLICATION'
+      | 'OFFER_WITHDRAWN'
+      | 'EMAIL_TAKEN' = 'DUPLICATE_APPLICATION'
   ) {
     super(message);
     this.name = 'ConflictError';

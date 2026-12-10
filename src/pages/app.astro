@@ -1,6 +1,5 @@
 ---
 import EmptyState from '../components/EmptyState.astro';
-import QuickSessionPicker from '../components/islands/QuickSessionPicker';
 import ProfileAvatar from '../components/profiles/ProfileAvatar.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getRepository } from '../lib/server';
@@ -9,7 +8,6 @@ import {
   getCompanyMonogram,
   getPastelAccent,
 } from '../lib/shared/pastelAccent';
-import { toUserSummary } from '../lib/shared/session';
 import { MODALITY_LABELS, type ApplicationWithOffer } from '../lib/types';
 
 export const prerender = false;
@@ -35,7 +33,6 @@ const otherUsers = activeUser
   : users;
 const recentApplications = applications.slice(0, 3);
 const activeUserAccent = activeUser ? getPastelAccent(activeUser.id) : null;
-const userSummaries = users.map(toUserSummary);
 
 const formatDate = (value: string): string =>
   new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(
@@ -120,14 +117,20 @@ const formatDate = (value: string): string =>
         ) : (
           <div class="surface-card p-6">
             <h1 class="font-display text-2xl font-bold text-ink-primary">
-              Elige tu perfil para empezar
+              Inicia sesión para empezar
             </h1>
             <p class="mt-2 text-sm text-ink-secondary">
-              Activa cualquiera de los perfiles demo en un clic para ver ofertas
-              ajustadas a tus habilidades y gestionar tus postulaciones.
+              Accede con tu cuenta para ver ofertas ajustadas a tus habilidades
+              y gestionar tus postulaciones. Si eres nuevo, crea una cuenta en
+              segundos.
             </p>
-            <div class="mt-5">
-              <QuickSessionPicker client:load users={userSummaries} />
+            <div class="mt-5 flex flex-col gap-2.5">
+              <a href="/login?next=/app" class="btn btn-primary w-full">
+                Iniciar sesión
+              </a>
+              <a href="/registro?next=/app" class="btn btn-secondary w-full">
+                Crear cuenta
+              </a>
             </div>
           </div>
         )
@@ -153,7 +156,7 @@ const formatDate = (value: string): string =>
               {
                 activeUser
                   ? 'Ordenadas según coincidencia con tus habilidades, ubicación y modalidad.'
-                  : 'Inicia sesión con un perfil para ordenar las vacantes según tu afinidad.'
+                  : 'Inicia sesión para ordenar las vacantes según tu afinidad.'
               }
             </p>
           </div>

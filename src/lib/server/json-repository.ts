@@ -11,12 +11,17 @@ import {
 } from './errors';
 import type { Repository } from './repository';
 import { loadSeed, validateDatabase } from './seed';
+import {
+  normalizeEmail,
+  validateRegisterInput,
+} from '../shared/authValidation';
 import { buildOfferSearchText, normalizeSearchText } from '../shared/search';
 import {
   hasFieldErrors,
   normalizeApplicationInput,
   normalizeOfferInput,
   normalizeProfileInput,
+  normalizeString,
   validateApplicationInput,
   validateOfferInput,
   validateProfileInput,
@@ -25,11 +30,14 @@ import type {
   Application,
   ApplicationInput,
   ApplicationWithOffer,
+  AuthCredential,
   Database,
   JobOffer,
   OfferFilters,
   OfferInput,
   ProfileUpdateInput,
+  RegisterInput,
+  SessionRecord,
   UserProfile,
 } from '../types';
 
@@ -171,6 +179,91 @@ export class JsonRepository implements Repository {
 
       db.users[index] = updated;
       return structuredClone(updated);
+    });
+  }
+
+  async findCredentialByEmail(email: string): Promise<AuthCredential | null> {
+    const db = await this.readDatabase();
+    const normalizedEmail = normalizeEmail(email);
+    const credential = db.credentials.find(
+      (item) => item.email === normalizedEmail
+    );
+    return credential ? structuredClone(credential) : null;
+  }
+
+  async createUserWithCredential(
+    input: RegisterInput,
+    passwordHash: string
+  ): Promise<UserProfile> {
+    const errors = validateRegisterInput(input);
+    if (hasFieldErrors(errors)) {
+      throw new ValidationError(errors);
+    }
+
+    const name = normalizeString(input.name);
+    const email = normalizeEmail(input.email);
+
+    return this.enqueueWrite((db) => {
+      const emailTaken = db.credentials.some((item) => item.email === email);
+      if (emailTaken) {
+        throw new ConflictError(
+          'Ya existe una cuenta con este email.',
+          'EMAIL_TAKEN'
+        );
+      }
+
+      const now = new Date().toISOString();
+      const user: UserProfile = {
+        id: crypto.randomUUID(),
+        name,
+        headline: 'Miembro de ConectaPanas',
+        photoUrl: null,
+        about: '',
+        location: '',
+        experience: [],
+        education: [],
+        skills: [],
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      db.users.push(user);
+      db.credentials.push({
+        userId: user.id,
+        email,
+        passwordHash,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      return structuredClone(user);
+    });
+  }
+
+  async createSession(session: SessionRecord): Promise<void> {
+    await this.enqueueWrite((db) => {
+      db.sessions = db.sessions.filter(
+        (item) => item.tokenHash !== session.tokenHash
+      );
+      db.sessions.push({ ...session });
+    });
+  }
+
+  async findSession(tokenHash: string): Promise<SessionRecord | null> {
+    const db = await this.readDatabase();
+    const session = db.sessions.find((item) => item.tokenHash === tokenHash);
+    return session ? structuredClone(session) : null;
+  }
+
+  async deleteSession(tokenHash: string): Promise<void> {
+    await this.enqueueWrite((db) => {
+      db.sessions = db.sessions.filter((item) => item.tokenHash !== tokenHash);
+    });
+  }
+
+  async deleteExpiredSessions(now: string): Promise<void> {
+    await this.enqueueWrite((db) => {
+      db.sessions = db.sessions.filter((item) => item.expiresAt > now);
     });
   }
 

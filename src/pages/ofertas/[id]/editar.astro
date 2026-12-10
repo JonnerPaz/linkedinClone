@@ -8,7 +8,9 @@ import { getRepository } from '../../../lib/server';
 const { id } = Astro.params;
 const activeUser = Astro.locals.user;
 if (!activeUser) {
-  return Astro.redirect('/?auth=required');
+  return Astro.redirect(
+    `/login?next=${encodeURIComponent(Astro.url.pathname)}`
+  );
 }
 
 const offer = id ? await getRepository().getOffer(id) : null;

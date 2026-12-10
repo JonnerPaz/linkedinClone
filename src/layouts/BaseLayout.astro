@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getRepository } from '../lib/server';
 import { toUserSummary } from '../lib/shared/session';
 import type { UserSummary } from '../lib/types';
 
@@ -27,16 +26,6 @@ const {
 const activeUser: UserSummary | null = Astro.locals.user
   ? toUserSummary(Astro.locals.user)
   : null;
-
-let demoUsers: UserSummary[] = [];
-if (showHeader) {
-  try {
-    const users = await getRepository().listUsers();
-    demoUsers = users.map(toUserSummary);
-  } catch {
-    demoUsers = activeUser ? [activeUser] : [];
-  }
-}
 
 const currentPath = Astro.url.pathname;
 
@@ -95,7 +84,6 @@ function isCurrentPath(href: string): boolean {
           navLinks={navLinks}
           isCurrentPath={isCurrentPath}
           activeUser={activeUser}
-          users={demoUsers}
           transparent={fullBleed}
         />
       )

@@ -5,7 +5,7 @@ import { createEmptyOfferForm } from '../../lib/client/offerValidation';
 
 const activeUser = Astro.locals.user;
 if (!activeUser) {
-  return Astro.redirect('/?auth=required');
+  return Astro.redirect('/login?next=/ofertas/nueva');
 }
 ---
 

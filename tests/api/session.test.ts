@@ -3,10 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { createContext } from 'astro/middleware';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeRepository, JsonRepository } from '../../src/lib/server';
+import {
+  closeRepository,
+  getRepository,
+  JsonRepository,
+} from '../../src/lib/server';
+import { hashSessionToken } from '../../src/lib/server/session';
 import { SESSION_COOKIE_NAME } from '../../src/lib/shared/session';
 import type { UserProfile } from '../../src/lib/types';
-import { DELETE, GET, POST } from '../../src/pages/api/session';
+import { DELETE, GET } from '../../src/pages/api/session';
 
 const SEED_SOURCE = path.resolve(process.cwd(), 'data/seed.json');
 
@@ -45,6 +50,24 @@ function createApiContext(options?: {
   });
 }
 
+async function createTestSession(userId = 'user-ana'): Promise<{
+  token: string;
+  cookie: string;
+}> {
+  const token = 'test-session-token';
+  await getRepository().createSession({
+    tokenHash: hashSessionToken(token),
+    userId,
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+  });
+
+  return {
+    token,
+    cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+  };
+}
+
 describe('Endpoint /api/session', () => {
   let tempDir: string;
 
@@ -74,10 +97,9 @@ describe('Endpoint /api/session', () => {
       });
     });
 
-    it('devuelve UserSummary sin campos privados cuando existe una cookie válida', async () => {
-      const context = createApiContext({
-        cookie: `${SESSION_COOKIE_NAME}=user-ana`,
-      });
+    it('devuelve UserSummary sin campos privados cuando existe una sesión válida', async () => {
+      const { cookie } = await createTestSession();
+      const context = createApiContext({ cookie });
       const response = await GET(context);
       const body = await response.json();
 
@@ -135,169 +157,41 @@ describe('Endpoint /api/session', () => {
       }
     });
 
-    it('devuelve { data: { user: null } } cuando la cookie referencia un usuario inexistente', async () => {
-      const context = createApiContext({
-        cookie: `${SESSION_COOKIE_NAME}=user-desconocido`,
+    it('devuelve { data: { user: null } } cuando el token no existe o expiró', async () => {
+      const unknownContext = createApiContext({
+        cookie: `${SESSION_COOKIE_NAME}=token-desconocido`,
       });
-      const response = await GET(context);
-
-      expect(response.status).toBe(200);
-      await expect(response.json()).resolves.toEqual({
+      await expect(GET(unknownContext).then((r) => r.json())).resolves.toEqual({
         data: { user: null },
       });
+
+      const token = 'expired-token';
+      await getRepository().createSession({
+        tokenHash: hashSessionToken(token),
+        userId: 'user-ana',
+        createdAt: new Date(Date.now() - 120_000).toISOString(),
+        expiresAt: new Date(Date.now() - 60_000).toISOString(),
+      });
+
+      const expiredContext = createApiContext({
+        cookie: `${SESSION_COOKIE_NAME}=${token}`,
+      });
+      await expect(GET(expiredContext).then((r) => r.json())).resolves.toEqual({
+        data: { user: null },
+      });
+      await expect(
+        getRepository().findSession(hashSessionToken(token))
+      ).resolves.toBeNull();
     });
 
     it('devuelve 500 INTERNAL_ERROR si falla la consulta al repositorio', async () => {
       vi.spyOn(JsonRepository.prototype, 'getUser').mockRejectedValueOnce(
         new Error('Fallo de lectura')
       );
-      const context = createApiContext({
-        cookie: `${SESSION_COOKIE_NAME}=user-ana`,
-      });
+      const { cookie } = await createTestSession();
+      const context = createApiContext({ cookie });
 
       const response = await GET(context);
-
-      expect(response.status).toBe(500);
-      await expect(response.json()).resolves.toEqual({
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: expect.any(String),
-        },
-      });
-    });
-  });
-
-  describe('POST /api/session', () => {
-    it('inicia sesión con un userId válido, devuelve UserSummary y emite Set-Cookie', async () => {
-      const context = createApiContext({
-        method: 'POST',
-        body: JSON.stringify({ userId: 'user-ana' }),
-      });
-
-      const response = await POST(context);
-      const body = await response.json();
-
-      expect(response.status).toBe(200);
-      expect(response.headers.get('Content-Type')).toBe('application/json');
-      expect(body).toEqual({
-        data: {
-          user: {
-            id: 'user-ana',
-            name: 'Ana Torres',
-            headline: 'Desarrolladora Frontend Senior · TypeScript & Astro',
-            photoUrl: null,
-          },
-        },
-      });
-      for (const privateKey of PROFILE_ONLY_KEYS) {
-        expect(body.data.user).not.toHaveProperty(privateKey);
-      }
-
-      const cookieHeaders = Array.from(context.cookies.headers());
-      expect(cookieHeaders).toHaveLength(1);
-      expect(cookieHeaders[0]).toContain(`${SESSION_COOKIE_NAME}=user-ana`);
-      expect(cookieHeaders[0]).toContain('HttpOnly');
-      expect(cookieHeaders[0]).toContain('SameSite=Lax');
-      expect(cookieHeaders[0]).toContain('Path=/');
-      expect(cookieHeaders[0]).toContain('Max-Age=604800');
-    });
-
-    it('normaliza espacios alrededor de userId y guarda el id canónico en la cookie', async () => {
-      const context = createApiContext({
-        method: 'POST',
-        body: JSON.stringify({ userId: '  user-luis  ' }),
-      });
-
-      const response = await POST(context);
-      const body = await response.json();
-
-      expect(response.status).toBe(200);
-      expect(body.data.user.id).toBe('user-luis');
-      const cookieHeaders = Array.from(context.cookies.headers());
-      expect(cookieHeaders[0]).toContain(`${SESSION_COOKIE_NAME}=user-luis`);
-    });
-
-    it.each([
-      ['objeto vacío', '{}'],
-      ['userId vacío', JSON.stringify({ userId: '' })],
-      ['userId con espacios', JSON.stringify({ userId: '   ' })],
-      ['userId numérico', JSON.stringify({ userId: 123 })],
-      ['JSON null', 'null'],
-      ['JSON array', '[]'],
-      ['JSON string', JSON.stringify('user-ana')],
-    ])(
-      'devuelve 422 VALIDATION_ERROR para payload inválido (%s)',
-      async (_label, rawBody) => {
-        const context = createApiContext({
-          method: 'POST',
-          body: rawBody,
-        });
-
-        const response = await POST(context);
-
-        expect(response.status).toBe(422);
-        await expect(response.json()).resolves.toEqual({
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'Revisa los campos marcados.',
-            fieldErrors: {
-              userId: 'Selecciona un usuario válido.',
-            },
-          },
-        });
-        expect(Array.from(context.cookies.headers())).toHaveLength(0);
-      }
-    );
-
-    it('devuelve 422 VALIDATION_ERROR cuando el cuerpo JSON está malformado', async () => {
-      const context = createApiContext({
-        method: 'POST',
-        body: '{invalid-json',
-      });
-
-      const response = await POST(context);
-
-      expect(response.status).toBe(422);
-      await expect(response.json()).resolves.toEqual({
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Revisa los campos marcados.',
-          fieldErrors: {
-            userId: 'Selecciona un usuario válido.',
-          },
-        },
-      });
-      expect(Array.from(context.cookies.headers())).toHaveLength(0);
-    });
-
-    it('devuelve 404 NOT_FOUND cuando el usuario no existe y no emite cookie', async () => {
-      const context = createApiContext({
-        method: 'POST',
-        body: JSON.stringify({ userId: 'user-inexistente' }),
-      });
-
-      const response = await POST(context);
-
-      expect(response.status).toBe(404);
-      await expect(response.json()).resolves.toEqual({
-        error: {
-          code: 'NOT_FOUND',
-          message: expect.any(String),
-        },
-      });
-      expect(Array.from(context.cookies.headers())).toHaveLength(0);
-    });
-
-    it('devuelve 500 INTERNAL_ERROR cuando el repositorio lanza una excepción', async () => {
-      vi.spyOn(JsonRepository.prototype, 'getUser').mockRejectedValueOnce(
-        new Error('Error inesperado')
-      );
-      const context = createApiContext({
-        method: 'POST',
-        body: JSON.stringify({ userId: 'user-ana' }),
-      });
-
-      const response = await POST(context);
 
       expect(response.status).toBe(500);
       await expect(response.json()).resolves.toEqual({
@@ -310,11 +204,9 @@ describe('Endpoint /api/session', () => {
   });
 
   describe('DELETE /api/session', () => {
-    it('cierra una sesión activa devolviendo { data: { ok: true } } y eliminando la cookie', async () => {
-      const context = createApiContext({
-        method: 'DELETE',
-        cookie: `${SESSION_COOKIE_NAME}=user-ana`,
-      });
+    it('cierra una sesión activa, elimina el token y borra la cookie', async () => {
+      const { token, cookie } = await createTestSession();
+      const context = createApiContext({ method: 'DELETE', cookie });
 
       const response = await DELETE(context);
 
@@ -323,6 +215,9 @@ describe('Endpoint /api/session', () => {
       await expect(response.json()).resolves.toEqual({
         data: { ok: true },
       });
+      await expect(
+        getRepository().findSession(hashSessionToken(token))
+      ).resolves.toBeNull();
 
       const cookieHeaders = Array.from(context.cookies.headers());
       expect(cookieHeaders).toHaveLength(1);

@@ -6,7 +6,6 @@ import {
   validateAttachmentMeta,
   validateOfferInput,
   validateProfileInput,
-  validateSessionInput,
 } from '../../src/lib/shared/validation';
 
 describe('Validación compartida', () => {
@@ -100,10 +99,7 @@ describe('Validación compartida', () => {
     expect(invalid['requirements.0']).toBeDefined();
   });
 
-  it('valida postulaciones, adjuntos y sesión', () => {
-    expect(validateSessionInput({ userId: '' }).userId).toBeDefined();
-    expect(validateSessionInput({ userId: 'user-ana' })).toEqual({});
-
+  it('valida postulaciones y adjuntos', () => {
     const attErrors = validateAttachmentMeta({
       id: '',
       name: 'cv.exe',

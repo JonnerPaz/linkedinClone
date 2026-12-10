@@ -39,7 +39,7 @@ const showcaseOffers = offers.slice(0, 4);
             <Alert
               variant="warning"
               title="Inicia sesión para continuar"
-              message="Elige uno de los usuarios demo en el encabezado o entra en la app para activar un perfil."
+              message="Accede con tu cuenta o crea una nueva para usar esta sección."
             />
           </div>
         )
@@ -58,10 +58,29 @@ const showcaseOffers = offers.slice(0, 4);
           currículum en un espacio claro y sin ruido.
         </p>
 
-        <div class="mt-8 flex justify-center">
-          <a href="/app" class="btn btn-primary min-h-12 px-7 text-base">
-            {activeUser ? 'Abrir mi espacio' : 'Entrar a la app'}
-          </a>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          {
+            activeUser ? (
+              <a href="/app" class="btn btn-primary min-h-12 px-7 text-base">
+                Abrir mi espacio
+              </a>
+            ) : (
+              <>
+                <a
+                  href="/login?next=/app"
+                  class="btn btn-primary min-h-12 px-7 text-base"
+                >
+                  Iniciar sesión
+                </a>
+                <a
+                  href="/registro?next=/app"
+                  class="btn btn-secondary min-h-12 px-7 text-base"
+                >
+                  Crear cuenta
+                </a>
+              </>
+            )
+          }
         </div>
       </div>
 
@@ -381,13 +400,16 @@ const showcaseOffers = offers.slice(0, 4);
               Prueba todo el flujo desde tu espacio personal
             </h2>
             <p class="mt-4 max-w-[54ch] text-base text-ink-secondary">
-              Cambia entre perfiles demo en un clic, revisa recomendaciones
-              ajustadas a tus habilidades, publica nuevas vacantes o adjunta tu
-              currículum local sin salir del navegador.
+              Inicia sesión, revisa recomendaciones ajustadas a tus habilidades,
+              publica nuevas vacantes o adjunta tu currículum local sin salir
+              del navegador.
             </p>
             <div class="mt-8">
-              <a href="/app" class="btn btn-primary min-h-11 px-6 text-base">
-                Ir a la vista App
+              <a
+                href={activeUser ? '/app' : '/login?next=/app'}
+                class="btn btn-primary min-h-11 px-6 text-base"
+              >
+                {activeUser ? 'Ir a mi espacio' : 'Iniciar sesión'}
               </a>
             </div>
           </div>

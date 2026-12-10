@@ -1,6 +1,6 @@
 # Contrato de Datos — Plataforma Profesional y de Empleo
 
-> **Versión:** 1.0 · **Fecha:** 2026-11-21 **Fuente de verdad** para tipos,
+> **Versión:** 1.1 · **Fecha:** 2026-12-09 **Fuente de verdad** para tipos,
 > repositorio, APIs y validación. Cualquier cambio se actualiza acá antes de
 > tocar código y se avisa al equipo.
 
@@ -14,7 +14,8 @@
 4. El repositorio está detrás de una interfaz: JSON por defecto y SQLite real en
    la Fase 2.5, sin cambiar páginas ni APIs.
 5. Los adjuntos viven en IndexedDB; el servidor solo guarda metadata.
-6. La sesión es simulada por cookie; no es un mecanismo de seguridad real.
+6. La autenticación usa email y contraseña con hashes `scrypt`; la sesión se
+   persiste como token opaco y cookie HTTP.
 7. IDs opacos (`string`), fechas ISO 8601 y validación compartida.
 8. Todas las APIs devuelven la misma forma de éxito o de error.
 
@@ -84,6 +85,32 @@ export interface UserSummary {
   photoUrl: string | null;
 }
 
+export interface AuthCredential {
+  userId: UUID;
+  email: string; // normalizado a minúsculas
+  passwordHash: string; // scrypt$N$r$p$saltB64url$hashB64url
+  createdAt: ISODateString;
+  updatedAt: ISODateString;
+}
+
+export interface SessionRecord {
+  tokenHash: string; // SHA-256 del token, nunca el token en claro
+  userId: UUID;
+  createdAt: ISODateString;
+  expiresAt: ISODateString;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
 export interface JobOffer {
   id: UUID;
   ownerId: UUID;
@@ -121,8 +148,10 @@ export interface ApplicationWithOffer extends Application {
 }
 
 export interface Database {
-  version: number;
+  version: number; // v2 desde autenticación
   users: UserProfile[];
+  credentials: AuthCredential[];
+  sessions: SessionRecord[];
   offers: JobOffer[];
   applications: Application[];
 }
@@ -167,6 +196,7 @@ export type ApiErrorCode =
   | 'NOT_FOUND'
   | 'DUPLICATE_APPLICATION'
   | 'OFFER_WITHDRAWN'
+  | 'EMAIL_TAKEN'
   | 'VALIDATION_ERROR'
   | 'INTERNAL_ERROR';
 
@@ -194,6 +224,11 @@ export type ApiResponse<T> = { data: T } | ApiErrorBody;
 - `JobOffer.status` lo controla el servidor; el cliente nunca lo envía.
 - `Application.status` se crea como `confirmed` en esta simulación.
 - `ApplicationWithOffer` es solo una vista de lectura; no se persiste.
+- `AuthCredential.email` se normaliza con `trim` y minúsculas; es único.
+- `AuthCredential.passwordHash` usa el formato
+  `scrypt$16384$8$1$<saltB64url>$<hashB64url>`.
+- `SessionRecord.tokenHash` es el SHA-256 hexadecimal del token enviado en la
+  cookie; el token en claro nunca se persiste.
 
 ## 3. Repositorio
 
@@ -204,10 +239,13 @@ import type {
   Application,
   ApplicationInput,
   ApplicationWithOffer,
+  AuthCredential,
   JobOffer,
   OfferFilters,
   OfferInput,
   ProfileUpdateInput,
+  RegisterInput,
+  SessionRecord,
   UserProfile,
 } from '../types';
 
@@ -216,6 +254,17 @@ export interface Repository {
   listUsers(): Promise<UserProfile[]>;
   getUser(id: string): Promise<UserProfile | null>;
   updateProfile(id: string, input: ProfileUpdateInput): Promise<UserProfile>;
+
+  // Autenticación y sesiones
+  findCredentialByEmail(email: string): Promise<AuthCredential | null>;
+  createUserWithCredential(
+    input: RegisterInput,
+    passwordHash: string
+  ): Promise<UserProfile>;
+  createSession(session: SessionRecord): Promise<void>;
+  findSession(tokenHash: string): Promise<SessionRecord | null>;
+  deleteSession(tokenHash: string): Promise<void>;
+  deleteExpiredSessions(now: string): Promise<void>;
 
   // Ofertas
   listOffers(filters?: OfferFilters): Promise<JobOffer[]>;
@@ -267,7 +316,9 @@ export class ConflictError extends Error {
   constructor(
     message = 'La operación entra en conflicto con el estado actual',
     public code:
-      'DUPLICATE_APPLICATION' | 'OFFER_WITHDRAWN' = 'DUPLICATE_APPLICATION'
+      | 'DUPLICATE_APPLICATION'
+      | 'OFFER_WITHDRAWN'
+      | 'EMAIL_TAKEN' = 'DUPLICATE_APPLICATION'
   ) {
     super(message);
     this.name = 'ConflictError';
@@ -309,6 +360,11 @@ src/lib/server/
     atómica: escribir en `db.json.tmp` y renombrar a `db.json`.
   - Acepta opciones de constructor (`filePath`, `seed`) para tests.
   - No expone detalles del archivo a las páginas.
+  - Las credenciales y sesiones viven en los arrays `credentials` y `sessions`;
+    una base v1 se normaliza al cargar con ambos arrays vacíos.
+  - `createUserWithCredential()` crea el perfil y la credencial en una sola
+    escritura; `email` se compara normalizado y duplicado lanza
+    `ConflictError('EMAIL_TAKEN')`.
 - **`SqliteRepository`** implementa la misma interfaz sobre `node:sqlite`
   (`DatabaseSync`).
   - En la Fase 0 queda como **stub** que lanza
@@ -387,21 +443,49 @@ export function closeRepository(): void {
   cliente con `crypto.randomUUID()` al agregar una fila; el servidor los
   conserva.
 
-## 4. Sesión
+## 4. Autenticación y sesión
 
-- **Cookie:** `activeUserId`.
+- **Registro:** `POST /api/auth/register` crea `UserProfile` + `AuthCredential`
+  y abre sesión. El email debe ser único (`409 EMAIL_TAKEN`).
+- **Login:** `POST /api/auth/login` valida email/contraseña contra el hash
+  `scrypt`; credenciales incorrectas responden `401 UNAUTHORIZED` con mensaje
+  genérico.
+- **Hash de contraseña:** `scrypt$16384$8$1$<saltB64url>$<hashB64url>` con salt
+  aleatorio de 16 bytes y clave de 64 bytes.
+- **Cookie:** `sessionToken` con un token aleatorio de 32 bytes en base64url.
 - **Atributos:** `httpOnly: true`, `sameSite: 'lax'`, `path: '/'`, `secure` en
   producción, `maxAge` de 7 días.
-- **Middleware:** `src/middleware.ts` lee la cookie y carga `Astro.locals.user`.
+- **Persistencia:** solo se guarda `tokenHash` (SHA-256) en `sessions`; las
+  sesiones vencidas se eliminan al crear una nueva sesión.
+- **Logout:** `DELETE /api/session` elimina la sesión del store y borra la
+  cookie.
+- **Middleware:** `src/middleware.ts` resuelve el token y carga
+  `Astro.locals.user`.
 
 ```ts
-// src/middleware.ts
+// src/middleware.ts (resumen)
 import { defineMiddleware } from 'astro:middleware';
-import { getRepository } from './lib/server';
+import { getSessionUser } from './lib/server/session';
+
+const PROTECTED_ROUTES = [
+  /^\/app\/?$/,
+  /^\/perfiles\/editar\/?$/,
+  /^\/ofertas\/nueva\/?$/,
+  /^\/ofertas\/[^/]+\/editar\/?$/,
+  /^\/postulaciones\/?$/,
+];
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const userId = context.cookies.get('activeUserId')?.value;
-  context.locals.user = userId ? await getRepository().getUser(userId) : null;
+  context.locals.user = await getSessionUser(context.cookies);
+
+  if (
+    !context.locals.user &&
+    PROTECTED_ROUTES.some((route) => route.test(context.url.pathname))
+  ) {
+    const nextPath = `${context.url.pathname}${context.url.search}`;
+    return context.redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  }
+
   return next();
 });
 ```
@@ -417,12 +501,13 @@ declare namespace App {
 }
 ```
 
-- **Rutas que requieren sesión:** `/perfiles/editar`, `/ofertas/nueva`,
-  `/ofertas/[id]/editar`. Si no hay cookie, redirigen a `/` con un mensaje.
-- **`/postulaciones`:** si no hay sesión, muestra un estado vacío con un CTA
-  para elegir usuario demo.
+- **Rutas que requieren sesión:** `/app`, `/perfiles/editar`, `/ofertas/nueva`,
+  `/ofertas/[id]/editar` y `/postulaciones`. Sin sesión redirigen a
+  `/login?next=<ruta>`; `next` solo acepta rutas internas.
 - **APIs:** si no hay sesión, responden `401 UNAUTHORIZED`.
-- No hay contraseñas, credenciales ni autenticación real.
+- **Cuentas demo:** `ana@conectapanas.dev`, `luis@conectapanas.dev`,
+  `maria@conectapanas.dev` y `carlos@conectapanas.dev`, todas con contraseña
+  `Demo1234!`.
 
 ## 5. API
 
@@ -441,8 +526,9 @@ declare namespace App {
 
 | Método   | Ruta                 | Sesión | Body                                 | Respuesta OK                              | Errores                 |
 | :------- | :------------------- | :----- | :----------------------------------- | :---------------------------------------- | :---------------------- |
+| `POST`   | `/api/auth/register` | No     | `RegisterInput`                      | `201 { data: { user: UserSummary } }`     | 409, 422, 500           |
+| `POST`   | `/api/auth/login`    | No     | `LoginInput`                         | `{ data: { user: UserSummary } }`         | 401, 422, 500           |
 | `GET`    | `/api/session`       | No     | —                                    | `{ data: { user: UserSummary \| null } }` | 500                     |
-| `POST`   | `/api/session`       | No     | `{ userId: string }`                 | `{ data: { user: UserSummary } }`         | 404, 422                |
 | `DELETE` | `/api/session`       | No     | —                                    | `{ data: { ok: true } }`                  | 500                     |
 | `GET`    | `/api/profiles`      | No     | —                                    | `{ data: UserProfile[] }`                 | 500                     |
 | `GET`    | `/api/profiles/[id]` | No     | —                                    | `{ data: UserProfile }`                   | 404                     |
@@ -506,7 +592,7 @@ declare namespace App {
 ```http
 POST /api/offers
 Content-Type: application/json
-Cookie: activeUserId=user-maria
+Cookie: sessionToken=&lt;token-opaco&gt;
 
 {
   "title": "Frontend Developer",
@@ -540,8 +626,10 @@ Cookie: activeUserId=user-maria
 
 | Situación                          | HTTP | `code`                  |
 | :--------------------------------- | :--: | :---------------------- |
-| Sin cookie de sesión               | 401  | `UNAUTHORIZED`          |
+| Sin cookie/sesión válida           | 401  | `UNAUTHORIZED`          |
+| Email o contraseña incorrectos     | 401  | `UNAUTHORIZED`          |
 | Usuario activo distinto al recurso | 403  | `FORBIDDEN`             |
+| Email ya registrado                | 409  | `EMAIL_TAKEN`           |
 | Postularse a una oferta propia     | 403  | `OWN_OFFER`             |
 | Recurso inexistente                | 404  | `NOT_FOUND`             |
 | Postulación duplicada              | 409  | `DUPLICATE_APPLICATION` |
@@ -600,11 +688,24 @@ Devuelven `Record<string, string>` con errores por campo.
 | Duplicado     | No puede existir otra postulación del mismo usuario a la misma oferta. |
 | Oferta propia | El usuario activo no puede postularse a su propia oferta.              |
 
-### 6.4 Sesión
+### 6.4 Autenticación
 
-| Campo    | Regla                               |
-| :------- | :---------------------------------- |
-| `userId` | Requerido; debe existir en `users`. |
+**Registro (`RegisterInput`)**
+
+| Campo      | Regla                                                        |
+| :--------- | :----------------------------------------------------------- |
+| `name`     | Requerido, 2-80 caracteres, `trim` y espacios colapsados.    |
+| `email`    | Requerido, formato de email válido, máximo 254, minúsculas.  |
+| `password` | Requerido, 8-72 caracteres; se guarda solo como hash scrypt. |
+| Duplicado  | Email existente → `409 EMAIL_TAKEN` con `fieldErrors.email`. |
+
+**Login (`LoginInput`)**
+
+| Campo      | Regla                                        |
+| :--------- | :------------------------------------------- |
+| `email`    | Requerido, formato de email válido.          |
+| `password` | Requerido, no vacío.                         |
+| Credencial | Email/contraseña inválidos → `401` genérico. |
 
 ### 6.5 Normalización
 
@@ -695,14 +796,16 @@ Archivo: `data/seed.json` con la forma `Database`.
   `offer-001`, etc.
 - **Fechas fijas:** ISO 8601, para que las capturas y la demo sean
   reproducibles.
-- **Sin datos sensibles:** nada de credenciales, documentos reales ni
-  información personal.
+- **Credenciales demo:** `credentials` incluye una cuenta por usuario con hash
+  `scrypt` de la contraseña `Demo1234!`; `sessions` empieza vacío.
+- **Sin datos sensibles:** no hay documentos reales ni información personal; las
+  credenciales son de demostración y la contraseña es pública.
 
 Ejemplo mínimo:
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "users": [
     {
       "id": "user-ana",
@@ -718,6 +821,16 @@ Ejemplo mínimo:
       "updatedAt": "2026-01-10T12:00:00.000Z"
     }
   ],
+  "credentials": [
+    {
+      "userId": "user-ana",
+      "email": "ana@conectapanas.dev",
+      "passwordHash": "scrypt$16384$8$1$<salt>$<hash>",
+      "createdAt": "2026-01-10T12:00:00.000Z",
+      "updatedAt": "2026-01-10T12:00:00.000Z"
+    }
+  ],
+  "sessions": [],
   "offers": [],
   "applications": []
 }
@@ -772,6 +885,10 @@ El plan detallado, el DDL completo y los pasos de implementación están en
 - `applications` tiene `UNIQUE (user_id, offer_id)` como última barrera contra
   duplicados.
 - Las fechas se guardan como strings ISO 8601 en UTC.
+- **Autenticación pendiente en SQLite:** mientras `SqliteRepository` siga siendo
+  un stub, las credenciales y sesiones viven solo en JSON. Antes de habilitar
+  `DATA_STORE=sqlite` se agregarán las tablas `credentials` (email único) y
+  `sessions` (hash de token único, FK a `users`) con migración y paridad.
 
 ### 9.3 Paridad obligatoria
 
@@ -805,11 +922,12 @@ verificada.
       mismo seed.
 - [x] `data/db.json`, `data/app.db`, `data/app.db-wal` y `data/app.db-shm` están
       en `.gitignore`.
-- [ ] La cookie `activeUserId` y `Astro.locals.user` funcionan.
+- [x] La cookie `sessionToken` y `Astro.locals.user` funcionan.
 - [ ] Las APIs devuelven `{ data }` o `{ error }` según el contrato.
 - [x] Las validaciones de perfil, oferta y postulación están implementadas en
       `src/lib/shared/validation.ts`.
 - [x] Las páginas SSR leen el repositorio directamente.
 - [ ] Los adjuntos se guardan en IndexedDB y el servidor solo recibe metadata.
-- [x] No hay credenciales ni datos personales sensibles en el seed.
+- [x] Las credenciales del seed son de demostración, usa hash `scrypt` y no
+      incluye datos personales sensibles.
 - [x] Este documento está linkeado desde el `README.md` y el `TODO.md`.

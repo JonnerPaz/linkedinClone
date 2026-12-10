@@ -2,10 +2,13 @@ import type {
   Application,
   ApplicationInput,
   ApplicationWithOffer,
+  AuthCredential,
   JobOffer,
   OfferFilters,
   OfferInput,
   ProfileUpdateInput,
+  RegisterInput,
+  SessionRecord,
   UserProfile,
 } from '../types';
 
@@ -14,6 +17,17 @@ export interface Repository {
   listUsers(): Promise<UserProfile[]>;
   getUser(id: string): Promise<UserProfile | null>;
   updateProfile(id: string, input: ProfileUpdateInput): Promise<UserProfile>;
+
+  // Autenticación
+  findCredentialByEmail(email: string): Promise<AuthCredential | null>;
+  createUserWithCredential(
+    input: RegisterInput,
+    passwordHash: string
+  ): Promise<UserProfile>;
+  createSession(session: SessionRecord): Promise<void>;
+  findSession(tokenHash: string): Promise<SessionRecord | null>;
+  deleteSession(tokenHash: string): Promise<void>;
+  deleteExpiredSessions(now: string): Promise<void>;
 
   // Ofertas
   listOffers(filters?: OfferFilters): Promise<JobOffer[]>;

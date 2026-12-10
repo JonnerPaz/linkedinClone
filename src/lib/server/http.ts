@@ -76,6 +76,8 @@ export function mapDomainError(error: unknown): Response {
     return errorResponse(409, error.code, error.message);
   }
 
+  console.error('[api] Error inesperado:', error);
+
   return errorResponse(
     500,
     'INTERNAL_ERROR',

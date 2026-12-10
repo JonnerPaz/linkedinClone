@@ -57,7 +57,8 @@ describe('Página /perfiles/[id] (SSR)', () => {
       locals: { user: second },
     });
 
-    expect(html).not.toContain('Editar perfil');
+    const main = html.split('<main')[1] ?? '';
+    expect(main).not.toContain('Editar perfil');
   });
 
   it('responde 404 con un mensaje claro si el perfil no existe', async () => {

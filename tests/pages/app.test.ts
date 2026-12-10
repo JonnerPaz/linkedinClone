@@ -14,13 +14,15 @@ describe('Página /app (SSR)', () => {
     cleanup();
   });
 
-  it('muestra selector rápido de perfil y ofertas activas cuando no hay sesión', async () => {
+  it('invita a iniciar sesión o crear cuenta cuando no hay sesión', async () => {
     const container = await createPageContainer();
     const html = await container.renderToString(AppPage, {
       locals: { user: null },
     });
 
-    expect(html).toContain('Elige tu perfil para empezar');
+    expect(html).toContain('Inicia sesión para empezar');
+    expect(html).toContain('href="/login?next=/app"');
+    expect(html).toContain('href="/registro?next=/app"');
     expect(html).toContain('Ofertas activas disponibles');
     expect(html).toContain('Ana Torres');
   });

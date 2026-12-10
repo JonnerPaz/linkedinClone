@@ -1,16 +1,6 @@
 import type { APIRoute } from 'astro';
-import { getRepository } from '../../lib/server';
-import {
-  clearSessionCookie,
-  getSessionUser,
-  setSessionCookie,
-} from '../../lib/server/session';
+import { getSessionUser, destroySession } from '../../lib/server/session';
 import { toUserSummary } from '../../lib/shared/session';
-import {
-  hasFieldErrors,
-  normalizeString,
-  validateSessionInput,
-} from '../../lib/shared/validation';
 import type { ApiErrorBody, ApiResponse, UserSummary } from '../../lib/types';
 
 export const prerender = false;
@@ -45,63 +35,9 @@ export const GET: APIRoute = async ({ cookies, locals }) => {
   }
 };
 
-export const POST: APIRoute = async ({ cookies, request }) => {
-  let rawBody: unknown;
-  try {
-    rawBody = await request.json();
-  } catch {
-    return errorResponse(422, {
-      code: 'VALIDATION_ERROR',
-      message: 'Revisa los campos marcados.',
-      fieldErrors: {
-        userId: 'Selecciona un usuario válido.',
-      },
-    });
-  }
-
-  const payload: { userId?: unknown } =
-    rawBody !== null && typeof rawBody === 'object' && !Array.isArray(rawBody)
-      ? (rawBody as { userId?: unknown })
-      : {};
-
-  const fieldErrors = validateSessionInput(payload);
-  if (hasFieldErrors(fieldErrors)) {
-    return errorResponse(422, {
-      code: 'VALIDATION_ERROR',
-      message: 'Revisa los campos marcados.',
-      fieldErrors,
-    });
-  }
-
-  const userId = normalizeString(payload.userId as string);
-
-  try {
-    const user = await getRepository().getUser(userId);
-    if (!user) {
-      return errorResponse(404, {
-        code: 'NOT_FOUND',
-        message: 'Usuario no encontrado.',
-      });
-    }
-
-    setSessionCookie(cookies, user.id);
-
-    return jsonResponse<{ user: UserSummary }>({
-      data: {
-        user: toUserSummary(user),
-      },
-    });
-  } catch {
-    return errorResponse(500, {
-      code: 'INTERNAL_ERROR',
-      message: 'No se pudo iniciar la sesión.',
-    });
-  }
-};
-
 export const DELETE: APIRoute = async ({ cookies }) => {
   try {
-    clearSessionCookie(cookies);
+    await destroySession(cookies);
     return jsonResponse<{ ok: true }>({
       data: { ok: true },
     });

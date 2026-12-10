@@ -423,15 +423,3 @@ export function validateApplicationInput(input: ApplicationInput): FieldErrors {
 
   return errors;
 }
-
-export function validateSessionInput(input: { userId?: unknown }): FieldErrors {
-  const errors: FieldErrors = {};
-  const userId =
-    typeof input?.userId === 'string' ? normalizeString(input.userId) : '';
-
-  if (userId.length === 0) {
-    errors.userId = 'Selecciona un usuario válido.';
-  }
-
-  return errors;
-}

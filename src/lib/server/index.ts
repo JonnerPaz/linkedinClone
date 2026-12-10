@@ -27,6 +27,12 @@ export function closeRepository(): void {
   globalForRepository.__repository = undefined;
 }
 
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    closeRepository();
+  });
+}
+
 export * from './config';
 export * from './errors';
 export * from './repository';

@@ -5,7 +5,7 @@ export interface FormFieldProps {
   onInput: (value: string) => void;
   error?: string;
   hint?: string;
-  type?: 'text' | 'url' | 'month' | 'number';
+  type?: 'text' | 'url' | 'month' | 'number' | 'email' | 'password';
   multiline?: boolean;
   rows?: number;
   required?: boolean;
@@ -85,7 +85,7 @@ export function FormField({
       ) : (
         <input
           {...commonProps}
-          type={type}
+          type={type as 'text'}
           inputMode={inputMode}
           onInput={(event) => onInput(event.currentTarget.value)}
         />

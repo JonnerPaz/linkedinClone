@@ -3,11 +3,14 @@ import type {
   Application,
   ApplicationInput,
   ApplicationWithOffer,
+  AuthCredential,
   Database,
   JobOffer,
   OfferFilters,
   OfferInput,
   ProfileUpdateInput,
+  RegisterInput,
+  SessionRecord,
   UserProfile,
 } from '../../types';
 
@@ -36,6 +39,33 @@ export class SqliteRepository implements Repository {
   }
 
   updateProfile(_id: string, _input: ProfileUpdateInput): Promise<UserProfile> {
+    throw new Error('SqliteRepository no implementado todavía');
+  }
+
+  findCredentialByEmail(_email: string): Promise<AuthCredential | null> {
+    throw new Error('SqliteRepository no implementado todavía');
+  }
+
+  createUserWithCredential(
+    _input: RegisterInput,
+    _passwordHash: string
+  ): Promise<UserProfile> {
+    throw new Error('SqliteRepository no implementado todavía');
+  }
+
+  createSession(_session: SessionRecord): Promise<void> {
+    throw new Error('SqliteRepository no implementado todavía');
+  }
+
+  findSession(_tokenHash: string): Promise<SessionRecord | null> {
+    throw new Error('SqliteRepository no implementado todavía');
+  }
+
+  deleteSession(_tokenHash: string): Promise<void> {
+    throw new Error('SqliteRepository no implementado todavía');
+  }
+
+  deleteExpiredSessions(_now: string): Promise<void> {
     throw new Error('SqliteRepository no implementado todavía');
   }
 

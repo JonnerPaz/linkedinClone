@@ -22,7 +22,17 @@ export function validateDatabase(data: unknown): Database {
     );
   }
 
-  return candidate as Database;
+  return {
+    ...candidate,
+    version: candidate.version,
+    users: candidate.users,
+    credentials: Array.isArray(candidate.credentials)
+      ? candidate.credentials
+      : [],
+    sessions: Array.isArray(candidate.sessions) ? candidate.sessions : [],
+    offers: candidate.offers,
+    applications: candidate.applications,
+  } as Database;
 }
 
 export function loadSeed(seedPath = getSeedPath()): Database {

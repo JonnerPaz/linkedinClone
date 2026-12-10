@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RegisterForm from '../components/islands/RegisterForm';
+import { safeNextPath } from '../lib/shared/redirect';
+
+export const prerender = false;
+
+const activeUser = Astro.locals.user ?? null;
+const rawNext = Astro.url.searchParams.get('next');
+const requestedNext = safeNextPath(rawNext);
+const nextPath =
+  requestedNext.startsWith('/login') || requestedNext.startsWith('/registro')
+    ? '/app'
+    : requestedNext;
+
+if (activeUser) {
+  return Astro.redirect(nextPath);
+}
+---
+
+<BaseLayout
+  title="Crear cuenta"
+  description="Crea tu cuenta en ConectaPanas."
+  containerSize="narrow"
+>
+  <section class="surface-card mx-auto max-w-lg p-6 sm:p-8">
+    <header>
+      <p class="text-sm font-semibold text-brand-700">Tu cuenta</p>
+      <h1
+        class="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl"
+      >
+        Crear cuenta
+      </h1>
+      <p class="mt-2 text-sm text-ink-secondary">
+        Empieza a construir tu perfil profesional y postúlate a las ofertas
+        activas.
+      </p>
+    </header>
+
+    <RegisterForm client:load next={nextPath} />
+
+    <p
+      class="mt-6 border-t border-border-subtle pt-5 text-sm text-ink-secondary"
+    >
+      ¿Ya tienes una cuenta?
+      <a href="/login" class="font-semibold text-brand-700 hover:underline">
+        Iniciar sesión
+      </a>
+    </p>
+  </section>
+</BaseLayout>

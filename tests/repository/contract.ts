@@ -10,7 +10,7 @@ import type { Database } from '../../src/lib/types';
 
 export function createContractSeed(): Database {
   return {
-    version: 1,
+    version: 2,
     users: [
       {
         id: 'user-carlos',
@@ -55,6 +55,16 @@ export function createContractSeed(): Database {
         updatedAt: '2026-01-09T10:00:00.000Z',
       },
     ],
+    credentials: [
+      {
+        userId: 'user-ana',
+        email: 'ana@conectapanas.dev',
+        passwordHash: 'scrypt$16384$8$1$c2FsdA$aGFzaA',
+        createdAt: '2026-01-09T10:00:00.000Z',
+        updatedAt: '2026-01-09T10:00:00.000Z',
+      },
+    ],
+    sessions: [],
     offers: [
       {
         id: 'offer-001',
@@ -136,6 +146,80 @@ export function runRepositoryContractTests(
       expect(await repository.getUser('inexistente')).toBeNull();
       const ana = await repository.getUser('user-ana');
       expect(ana?.name).toBe('Ana Torres');
+    });
+
+    it('findCredentialByEmail normaliza el email y devuelve null si no existe', async () => {
+      const credential = await repository.findCredentialByEmail(
+        '  ANA@CONECTAPANAS.DEV '
+      );
+      expect(credential?.userId).toBe('user-ana');
+      expect(
+        await repository.findCredentialByEmail('nadie@demo.dev')
+      ).toBeNull();
+    });
+
+    it('createUserWithCredential crea perfil y credencial y rechaza emails duplicados', async () => {
+      const created = await repository.createUserWithCredential(
+        {
+          name: '  Persona   Nueva ',
+          email: ' PERSONA@CONECTAPANAS.DEV ',
+          password: 'Segura123!',
+        },
+        'hash-de-prueba'
+      );
+
+      expect(created.name).toBe('Persona Nueva');
+      expect(created.headline).toBe('Miembro de ConectaPanas');
+      expect(created.skills).toEqual([]);
+
+      const credential = await repository.findCredentialByEmail(
+        'persona@conectapanas.dev'
+      );
+      expect(credential?.userId).toBe(created.id);
+      expect(credential?.passwordHash).toBe('hash-de-prueba');
+
+      await expect(
+        repository.createUserWithCredential(
+          {
+            name: 'Otra Persona',
+            email: 'persona@conectapanas.dev',
+            password: 'Segura123!',
+          },
+          'otro-hash'
+        )
+      ).rejects.toMatchObject({ code: 'EMAIL_TAKEN' });
+    });
+
+    it('crea, busca, elimina y purga sesiones', async () => {
+      const now = new Date('2026-03-01T10:00:00.000Z');
+      const activeSession = {
+        tokenHash: 'hash-activo',
+        userId: 'user-ana',
+        createdAt: now.toISOString(),
+        expiresAt: new Date(now.getTime() + 60_000).toISOString(),
+      };
+      const expiredSession = {
+        tokenHash: 'hash-vencido',
+        userId: 'user-ana',
+        createdAt: now.toISOString(),
+        expiresAt: new Date(now.getTime() - 60_000).toISOString(),
+      };
+
+      await repository.createSession(activeSession);
+      await repository.createSession(expiredSession);
+
+      await expect(
+        repository.findSession('hash-activo')
+      ).resolves.toMatchObject({ userId: 'user-ana' });
+      await expect(
+        repository.findSession('hash-vencido')
+      ).resolves.toMatchObject({ userId: 'user-ana' });
+
+      await repository.deleteExpiredSessions(now.toISOString());
+      await expect(repository.findSession('hash-vencido')).resolves.toBeNull();
+
+      await repository.deleteSession('hash-activo');
+      await expect(repository.findSession('hash-activo')).resolves.toBeNull();
     });
 
     it('updateProfile actualiza campos, preserva orden de listas y lanza NotFoundError si no existe', async () => {

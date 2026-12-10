@@ -101,30 +101,24 @@ describe('Header.astro', () => {
     expect(html).not.toContain('Navegación principal');
   });
 
-  it('muestra el estado sin sesión activa desde SSR cuando activeUser es null', async () => {
+  it('muestra los accesos de login y registro cuando no hay sesión', async () => {
     const container = await createHeaderContainer();
     const html = await container.renderToString(Header, {
       props: {
         navLinks,
         isCurrentPath: () => false,
         activeUser: null,
-        users: [
-          {
-            id: 'user-ana',
-            name: 'Ana Torres',
-            headline: 'Frontend Developer',
-            photoUrl: null,
-          },
-        ],
       },
     });
 
-    expect(html).toContain('aria-label="Selector de sesión"');
-    expect(html).toContain('Sin sesión activa');
-    expect(html).toContain('Ana Torres');
+    expect(html).toContain('href="/login"');
+    expect(html).toContain('Iniciar sesión');
+    expect(html).toContain('href="/registro"');
+    expect(html).toContain('Crear cuenta');
+    expect(html).not.toContain('Cerrar sesión');
   });
 
-  it('muestra el usuario activo en el HTML inicial de SSR cuando hay sesión', async () => {
+  it('muestra el menú de cuenta cuando hay sesión', async () => {
     const container = await createHeaderContainer();
     const activeUser = {
       id: 'user-ana',
@@ -138,11 +132,14 @@ describe('Header.astro', () => {
         navLinks,
         isCurrentPath: () => false,
         activeUser,
-        users: [activeUser],
       },
     });
 
-    expect(html).toContain('Sesión activa: Ana Torres');
+    expect(html).toContain('Ana Torres');
+    expect(html).toContain('Abrir menú de cuenta');
     expect(html).toContain('Cerrar sesión');
+    expect(html).toContain('href="/perfiles/user-ana"');
+    expect(html).toContain('href="/app"');
+    expect(html).not.toContain('Iniciar sesión');
   });
 });

@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LoginForm from '../components/islands/LoginForm';
+import { safeNextPath } from '../lib/shared/redirect';
+
+export const prerender = false;
+
+const activeUser = Astro.locals.user ?? null;
+const rawNext = Astro.url.searchParams.get('next');
+const requestedNext = safeNextPath(rawNext);
+const nextPath =
+  requestedNext.startsWith('/login') || requestedNext.startsWith('/registro')
+    ? '/app'
+    : requestedNext;
+
+if (activeUser) {
+  return Astro.redirect(nextPath);
+}
+
+const demoAccounts = [
+  { email: 'ana@conectapanas.dev', name: 'Ana Torres' },
+  { email: 'luis@conectapanas.dev', name: 'Luis Mendoza' },
+  { email: 'maria@conectapanas.dev', name: 'María Fernández' },
+  { email: 'carlos@conectapanas.dev', name: 'Carlos Paredes' },
+];
+const showDemoAccounts = import.meta.env.DEV;
+---
+
+<BaseLayout
+  title="Iniciar sesión"
+  description="Accede a tu cuenta de ConectaPanas."
+  containerSize="narrow"
+>
+  <section class="surface-card mx-auto max-w-lg p-6 sm:p-8">
+    <header>
+      <p class="text-sm font-semibold text-brand-700">Tu cuenta</p>
+      <h1
+        class="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl"
+      >
+        Iniciar sesión
+      </h1>
+      <p class="mt-2 text-sm text-ink-secondary">
+        Accede para gestionar tu perfil, publicar ofertas y revisar tus
+        postulaciones.
+      </p>
+    </header>
+
+    <LoginForm client:load next={nextPath} />
+
+    <p
+      class="mt-6 border-t border-border-subtle pt-5 text-sm text-ink-secondary"
+    >
+      ¿Todavía no tienes cuenta?
+      <a href="/registro" class="font-semibold text-brand-700 hover:underline">
+        Crear una cuenta
+      </a>
+    </p>
+  </section>
+
+  {
+    showDemoAccounts && (
+      <aside
+        class="mx-auto mt-5 max-w-lg rounded-xl border border-pastel-sky-border bg-pastel-sky/40 p-4"
+        aria-label="Cuentas de prueba"
+      >
+        <p class="text-sm font-semibold text-ink-primary">
+          Cuentas de prueba (solo desarrollo)
+        </p>
+        <p class="mt-1 text-xs text-ink-secondary">
+          Contraseña para todas: <code class="font-mono">Demo1234!</code>
+        </p>
+        <ul class="mt-3 grid gap-1 text-xs text-ink-secondary sm:grid-cols-2">
+          {demoAccounts.map((account) => (
+            <li>
+              <span class="font-medium text-ink-primary">{account.name}:</span>{' '}
+              <code class="font-mono">{account.email}</code>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )
+  }
+</BaseLayout>
