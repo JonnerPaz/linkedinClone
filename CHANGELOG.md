@@ -1,3 +1,9 @@
+# [1.13.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.12.0...v1.13.0) (2026-12-10)
+
+### Features
+
+* **auth:** add login and registration ([4fdbcd1](https://github.com/JonnerPaz/linkedinClone/commit/4fdbcd1c585935b5e614d3a4e167e559915cf9fe))
+
 # [1.12.0](https://github.com/JonnerPaz/linkedinClone/compare/v1.11.0...v1.12.0) (2026-12-07)
 
 ### Bug Fixes
